@@ -135,7 +135,7 @@ async def chat(body: Chat, role: Role) -> Reply:
         "as_of": AS_OF.isoformat(),
     }
     try:
-        async with asyncio.timeout(55):
+        async with asyncio.timeout(115):
             current = await state.graphs[role].ainvoke(current, config={"recursion_limit": 6})
         result = current["result"]
     except Exception as exc:
