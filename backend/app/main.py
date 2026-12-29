@@ -1,0 +1,168 @@
+import asyncio
+import hmac
+import json
+import logging
+import os
+import time
+import uuid
+from collections import OrderedDict, defaultdict, deque
+from contextlib import AsyncExitStack, asynccontextmanager
+from typing import Annotated, Literal
+
+from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi.responses import JSONResponse
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from pydantic import BaseModel, ConfigDict, Field
+
+from .agent import graph, stop
+from .rag import COLLECTION, client
+from .settings import AS_OF
+from .store import connect
+from .tools import connection
+
+
+class Chat(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    question: str = Field(min_length=3, max_length=500)
+
+
+class Reply(BaseModel):
+    status: Literal["ok", "denied", "unsupported", "clarify", "unavailable"]
+    request_id: str
+    as_of: str
+    intent: str
+    answer: str
+    rows: list[dict]
+    sources: list[dict]
+    trace: dict
+
+
+bearer = HTTPBearer(auto_error=False)
+
+
+def authorize(credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)]):
+    for name in ("manager", "analyst", "approver"):
+        secret = os.getenv(name.upper() + "_TOKEN")
+        if (
+            secret
+            and credentials
+            and hmac.compare_digest(secret.encode(), credentials.credentials.encode())
+        ):
+            return name
+    raise HTTPException(401, "Invalid demo token")
+
+
+Role = Annotated[str, Depends(authorize)]
+
+
+@asynccontextmanager
+async def lifespan(app):
+    mode = os.getenv("LLM_MODE", "mock")
+    if mode not in {"mock", "gemini"} or (mode == "gemini" and not os.getenv("GEMINI_API_KEY")):
+        raise RuntimeError("Invalid model configuration")
+    app.state.mode = mode
+    app.state.results = OrderedDict()
+    app.state.rates = defaultdict(deque)
+    app.state.graphs = {}
+    async with AsyncExitStack() as resources:
+        for role in ("manager", "analyst", "approver"):
+            session, tools = await resources.enter_async_context(connection(role))
+            app.state.graphs[role] = graph(session, tools, role, mode)
+        yield
+
+
+app = FastAPI(title="RetailOps AI", version="0.1.0", lifespan=lifespan)
+log = logging.getLogger("uvicorn.error")
+
+
+@app.middleware("http")
+async def body_limit(request: Request, call_next):
+    if request.method == "POST":
+        size = request.headers.get("content-length", "")
+        if not size.isdigit() or int(size) > 8192:
+            return JSONResponse({"detail": "Request too large or missing length"}, 413)
+    response = await call_next(request)
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    return response
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+
+
+@app.get("/ready")
+def ready():
+    try:
+        with connect() as c:
+            if c.execute("select count(*) n from v_catalog").fetchone()["n"] < 1:
+                raise ValueError
+        if not client().count(COLLECTION).count:
+            raise ValueError
+    except Exception as exc:
+        raise HTTPException(503, "Data not ready") from exc
+    return {"status": "ready", "mode": app.state.mode}
+
+
+@app.post("/api/v1/chat")
+async def chat(body: Chat, role: Role) -> Reply:
+    state = app.state
+    now = time.monotonic()
+    recent = state.rates[role]
+    while recent and now - recent[0] > 60:
+        recent.popleft()
+    if len(recent) >= (5 if state.mode == "gemini" else 90):
+        raise HTTPException(429, "Rate limited")
+    recent.append(now)
+    req = uuid.uuid4().hex
+    trace = {
+        "mode": state.mode,
+        "model": "deterministic-mock"
+        if state.mode == "mock"
+        else os.environ.get("GEMINI_MODEL", "gemini-4-hydrogen"),
+        "proposed": [],
+        "executed": [],
+        "tokens_in": None,
+        "tokens_out": None,
+        "cost_estimate": "N/A",
+    }
+    current = {
+        "request_id": req,
+        "text": body.question,
+        "session_id": uuid.uuid4().hex,
+        "trace": trace,
+        "as_of": AS_OF.isoformat(),
+    }
+    try:
+        async with asyncio.timeout(55):
+            current = await state.graphs[role].ainvoke(current, config={"recursion_limit": 6})
+        result = current["result"]
+    except Exception as exc:
+        trace["error"] = type(exc).__name__
+        result = stop(body.question, "unavailable")
+    trace.update(
+        ms=round((time.monotonic() - now) * 1000, 1),
+        sources=[s["chunk_id"] for s in result["sources"]],
+        status=result["status"],
+    )
+    reply = Reply(
+        **result,
+        request_id=req,
+        trace=trace,
+        as_of=current["as_of"],
+        intent=current.get("intent", "stopped"),
+    )
+    log.info(json.dumps(dict(request_id=req, **trace)))
+    state.results[req] = (role, reply)
+    if len(state.results) > 200:
+        state.results.popitem(last=False)
+    return reply
+
+
+@app.get("/api/v1/traces/{request_id}")
+def trace(request_id: str, role: Role):
+    row = app.state.results.get(request_id)
+    if not row or row[0] != role:
+        raise HTTPException(404, "Not found")
+    return row[1].trace
