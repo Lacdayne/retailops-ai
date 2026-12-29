@@ -1,0 +1,350 @@
+{
+  "tools/list": {
+    "get_sku_sales": {
+      "input": {
+        "properties": {
+          "store_id": {
+            "pattern": "^[A-Z]{2,3}[0-9]{2}$",
+            "title": "Store Id",
+            "type": "string"
+          },
+          "start_date": {
+            "format": "date",
+            "title": "Start Date",
+            "type": "string"
+          },
+          "end_date": {
+            "format": "date",
+            "title": "End Date",
+            "type": "string"
+          },
+          "sku": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Z]{3,5}-[A-Z]{3}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Sku"
+          }
+        },
+        "required": [
+          "store_id",
+          "start_date",
+          "end_date"
+        ],
+        "title": "get_sku_salesArguments",
+        "type": "object"
+      },
+      "output": {
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "enum": [
+              "ok",
+              "denied",
+              "invalid",
+              "unavailable"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "as_of": {
+            "title": "As Of",
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "maxItems": 100,
+            "title": "Rows",
+            "type": "array"
+          },
+          "complete": {
+            "default": false,
+            "title": "Complete",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "status",
+          "source",
+          "as_of"
+        ],
+        "title": "Result",
+        "type": "object"
+      }
+    },
+    "get_product_inventory": {
+      "input": {
+        "properties": {
+          "store_id": {
+            "pattern": "^[A-Z]{2,3}[0-9]{2}$",
+            "title": "Store Id",
+            "type": "string"
+          },
+          "as_of": {
+            "format": "date-time",
+            "title": "As Of",
+            "type": "string"
+          },
+          "sku": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Z]{3,5}-[A-Z]{3}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Sku"
+          }
+        },
+        "required": [
+          "store_id",
+          "as_of"
+        ],
+        "title": "get_product_inventoryArguments",
+        "type": "object"
+      },
+      "output": {
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "enum": [
+              "ok",
+              "denied",
+              "invalid",
+              "unavailable"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "as_of": {
+            "title": "As Of",
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "maxItems": 100,
+            "title": "Rows",
+            "type": "array"
+          },
+          "complete": {
+            "default": false,
+            "title": "Complete",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "status",
+          "source",
+          "as_of"
+        ],
+        "title": "Result",
+        "type": "object"
+      }
+    },
+    "search_internal_documents": {
+      "input": {
+        "properties": {
+          "query": {
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Query",
+            "type": "string"
+          },
+          "as_of": {
+            "format": "date-time",
+            "title": "As Of",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query",
+          "as_of"
+        ],
+        "title": "search_internal_documentsArguments",
+        "type": "object"
+      },
+      "output": {
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "enum": [
+              "ok",
+              "denied",
+              "invalid",
+              "unavailable"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "as_of": {
+            "title": "As Of",
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "maxItems": 100,
+            "title": "Rows",
+            "type": "array"
+          },
+          "complete": {
+            "default": false,
+            "title": "Complete",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "status",
+          "source",
+          "as_of"
+        ],
+        "title": "Result",
+        "type": "object"
+      }
+    }
+  },
+  "tools/call": {
+    "get_sku_sales": [
+      {
+        "store_id": "HN01",
+        "sku": "BAG-BLK",
+        "listed": "2026-02-21",
+        "complete": true,
+        "sold_units": 28
+      }
+    ],
+    "get_product_inventory": [
+      {
+        "store_id": "HN01",
+        "sku": "BAG-BLK",
+        "captured_at": "2026-06-15T00:00:00+07:00",
+        "on_hand": 14,
+        "reserved": 3
+      }
+    ],
+    "search_internal_documents": [
+      {
+        "document_id": "SOP-INV-01",
+        "version": "v1",
+        "effective_from": "2026-06-01",
+        "effective_to": null,
+        "access": "store",
+        "chunk_id": "SOP-INV-01:v1:3",
+        "path": "data/documents/replenish.md",
+        "section": "3",
+        "text": "## 3. Nhập hàng theo lô\nTính tốc độ bán trong 14 ngày đầy đủ. Cảnh báo khi hàng khả dụng còn đủ tối đa 7 ngày. Thời gian chờ 3 ngày, kỳ xem xét 7 ngày và dự phòng 2 sản phẩm. Làm tròn mục tiêu lên trước khi trừ tồn khả dụng. Làm tròn phần thiếu lên theo lô 4 sản phẩm. Không tự đặt hàng.",
+        "start_day": 739768,
+        "end_day": 3652059,
+        "score": 0.3805,
+        "bm25": 8.573161,
+        "rrf": 0.052758261774655216
+      },
+      {
+        "document_id": "SOP-REC-03",
+        "version": "v1",
+        "effective_from": "2025-01-01",
+        "effective_to": null,
+        "access": "store",
+        "chunk_id": "SOP-REC-03:v1:1",
+        "path": "data/documents/receiving.md",
+        "section": "1",
+        "text": "## 1. Nhận hàng tại cửa hàng\nKhi nhận hàng, đối chiếu số kiện với phiếu giao hàng, kiểm đếm từng SKU và ghi nhận sai lệch trước khi ký nhận. Phiếu nhận hàng không xác định số lượng cần đặt.",
+        "start_day": 739252,
+        "end_day": 3652059,
+        "score": 0.49495,
+        "bm25": 1.296432,
+        "rrf": 0.05268376520359598
+      },
+      {
+        "document_id": "SOP-RET-02",
+        "version": "v1",
+        "effective_from": "2025-01-01",
+        "effective_to": null,
+        "access": "store",
+        "chunk_id": "SOP-RET-02:v1:2",
+        "path": "data/documents/returns.md",
+        "section": "2",
+        "text": "## 2. Đổi trả sản phẩm\nKhách có thể đổi hàng còn nguyên tem trong 14 ngày nếu có hóa đơn. Khoản hoàn được ghi nhận vào ngày hoàn tiền. Hàng hoàn nhập kho đã có trong ảnh chụp tồn kho.",
+        "start_day": 739252,
+        "end_day": 3652059,
+        "score": 0.40317,
+        "bm25": 0.694997,
+        "rrf": 0.05184331797235023
+      }
+    ]
+  },
+  "trace": [
+    {
+      "name": "get_sku_sales",
+      "arguments": {
+        "store_id": "HN01",
+        "sku": "BAG-BLK",
+        "start_date": "2026-06-01",
+        "end_date": "2026-06-15"
+      },
+      "status": "ok",
+      "source": "postgres.sales",
+      "ms": 65.5
+    },
+    {
+      "name": "get_product_inventory",
+      "arguments": {
+        "store_id": "HN01",
+        "sku": "BAG-BLK",
+        "as_of": "2026-06-15T00:00:00+07:00"
+      },
+      "status": "ok",
+      "source": "postgres.inventory",
+      "ms": 50.1
+    },
+    {
+      "name": "search_internal_documents",
+      "arguments": {
+        "as_of": "2026-06-15T00:00:00+07:00"
+      },
+      "status": "ok",
+      "source": "qdrant",
+      "ms": 5949.7
+    },
+    {
+      "name": "get_sku_sales",
+      "arguments": {
+        "store_id": "HCM01",
+        "start_date": "2026-06-01",
+        "end_date": "2026-06-15"
+      },
+      "status": "denied",
+      "source": "postgres.sales",
+      "ms": 32.3
+    }
+  ]
+}
