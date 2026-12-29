@@ -1,0 +1,33 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: retail
+      POSTGRES_PASSWORD: ${DB_ADMIN_PASSWORD:?run python3 scripts/init_env.py}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d retail"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    networks: [private]
+  qdrant:
+    image: qdrant/qdrant:v1.15.5
+    environment:
+      QDRANT__TELEMETRY_DISABLED: 'true'
+      QDRANT__SERVICE__ENABLE_STATIC_CONTENT: 'false'
+    volumes:
+      - vector-data:/qdrant/storage
+    networks: [private]
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/localhost/6333'"]
+      interval: 4s
+      timeout: 3s
+      retries: 25
+networks:
+  private:
+    internal: true
+volumes:
+  pg-data:
+  vector-data:

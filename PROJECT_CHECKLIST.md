@@ -1,7 +1,7 @@
 # RetailOps milestones
 
 - [x] Sprint 0 · [Decision](docs/requirements.md), [demo fixture](data/benchmark/demo.json) and [smoke test](tests/test_smoke.py)
-- [ ] Sprint 1 · Read-only PostgreSQL reporting and exact arithmetic
+- [x] Sprint 1 · Read-only PostgreSQL reporting and exact arithmetic
 - [ ] Sprint 2 · Policy retrieval and independent MCP client
 - [ ] Sprint 3 · Agent, evaluation, clean-clone checks and video
 - [ ] Sprint 4 · Approval and controlled delivery simulation
