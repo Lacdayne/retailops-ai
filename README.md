@@ -1,6 +1,10 @@
-# RetailOps AI · v0.2.0
+# RetailOps AI · v0.3.0
 
 **Which items at HN01 could sell out in seven days, and how many should the manager order?**
+
+[Full walkthrough · 4:30](docs/portfolio.mp4) · [Verification notes](docs/release-v3.md) · [Private HTTPS rehearsal](docs/private-demo.md) · [Weekly dashboard](docs/finance.png)
+
+The latest version reconciles net sales by week and SKU, resolves policy dates and adds a support role limited to policy questions. It passed 107 labelled scenarios with deterministic planning and direct checks. The earlier real Gemini runs are linked below.
 
 [Agent loop video · 1:24](docs/agent.mp4) · [Four Gemini turns](evaluations/loop-gemini.json) · [Watch the 2:42 walkthrough](docs/demo.mp4) · [Gemini calls and results](evaluations/demo-gemini.json) · [Independent MCP trace](evaluations/mcp.json) · [Run locally](#run-locally) · [Vietnamese guide](docs/huong-dan.md)
 
@@ -39,8 +43,9 @@ For live local queries, click **Bản ghi demo** in the sidebar and enter only t
 
 | Identity | Scope |
 | --- | --- |
-| `MANAGER_TOKEN` | Query HN01, create drafts from verified requests, submit for review |
-| `ANALYST_TOKEN` | Read HN01 and policy evidence |
+| `MANAGER_TOKEN` | Query HN01, inspect order lines and financial reports, create drafts from verified requests, submit for review |
+| `ANALYST_TOKEN` | Read HN01, the weekly dashboard and policy evidence |
+| `SUPPORT_TOKEN` | Query store policies only. Optional for existing installations |
 | `APPROVER_TOKEN` | Read policies and submitted reports, reject or approve, confirm delivery to a server-configured destination |
 
 Run `docker compose down` to stop. Named volumes retain the demo ledger and data.
@@ -55,6 +60,8 @@ Gemini proposes function calls. LangGraph routes the request through determinist
 flowchart LR
   UI[React or Swagger] --> API[FastAPI and role token]
   API --> G[LangGraph]
+  API --> W[Role-gated financial summaries and order lines]
+  W --> P
   G <--> L[Gemini or mock planner]
   G --> V[Check proposed calls]
   V --> C[MCP client]
@@ -72,6 +79,7 @@ flowchart LR
 
 ## Review the evidence
 
+- [60 dialog cases](evaluations/dialogs.json) · [47 baseline cases rerun](evaluations/v3-benchmark.json) · [14-week SQL audit](evaluations/finance-scale.json) · [Confirmed Lark test](evaluations/lark-sandbox.json)
 - [Version 0.2](docs/agent-v2.md) · [Regression suite](evaluations/v2-benchmark.json) · [Missing-SKU recovery](evaluations/recovery.json) · [Sandbox preflight](evaluations/lark-preflight.json)
 - [Three acceptance questions](data/benchmark/demo.json) and [Gemini results](evaluations/demo-gemini.json) — 3/3 on the original v0.1 recorded run, including a cold start. [A separate unsupported question](evaluations/missing.json) has no fabricated citation.
 - [47 frozen cases](data/benchmark/v1.json) and [results](evaluations/benchmark.json) — 47/47 deterministic checks, including 26 API cases. These numbers describe this fixture only.

@@ -1,5 +1,5 @@
 {
-  "revision": "ffb35f912ebac1eac902f2806f5cda197d8a9848",
+  "revision": "66f3fefc3126f4034036cbeb97829ec5ac959db6",
   "fixture_sha256": "5c0cf8ae8fcb857d9c7a9c60ce0bb9725068c33d8e211c1d126c15ccb361c2d0",
   "planner": "deterministic-mock",
   "load": "One sequential FastAPI TestClient, MCP stdio, PostgreSQL 16 and Qdrant. Timing excludes context setup turns.",
@@ -25,23 +25,23 @@
   "ms": {
     "chat": {
       "n": 60,
-      "p50": 39.2,
-      "p95": 696.4
+      "p50": 48.8,
+      "p95": 912.4
     },
     "search_internal_documents": {
       "n": 23,
-      "p50": 41.4,
-      "p95": 4901.5
+      "p50": 58.5,
+      "p95": 4851.8
     },
     "get_sku_sales": {
       "n": 18,
       "p50": 38.2,
-      "p95": 590.8
+      "p95": 116.1
     },
     "get_product_inventory": {
       "n": 22,
-      "p50": 30.3,
-      "p95": 54.6
+      "p50": 42.6,
+      "p95": 195.1
     }
   },
   "replans": 0,
@@ -75,11 +75,11 @@
       ],
       "answer": "Mỗi lô gồm 6 sản phẩm. Thời gian chờ hàng là 3 ngày.",
       "rows": [],
-      "ms": 4844.7,
+      "ms": 5466.8,
       "tool_ms": [
         [
           "search_internal_documents",
-          4791.7
+          5435.2
         ]
       ],
       "replans": 0
@@ -112,11 +112,11 @@
       ],
       "answer": "Mỗi lô gồm 4 sản phẩm. Thời gian chờ hàng là 3 ngày.",
       "rows": [],
-      "ms": 41.4,
+      "ms": 51.8,
       "tool_ms": [
         [
           "search_internal_documents",
-          31.2
+          34.7
         ]
       ],
       "replans": 0
@@ -149,11 +149,11 @@
       ],
       "answer": "Mỗi lô gồm 6 sản phẩm. Thời gian chờ hàng là 3 ngày.",
       "rows": [],
-      "ms": 4909.8,
+      "ms": 4858.5,
       "tool_ms": [
         [
           "search_internal_documents",
-          4901.5
+          4851.8
         ]
       ],
       "replans": 0
@@ -176,7 +176,7 @@
       "sources": [],
       "answer": "Chưa đủ căn cứ trong tài liệu hoặc ngoài kỳ dữ liệu mẫu.",
       "rows": [],
-      "ms": 2.7,
+      "ms": 1.9,
       "tool_ms": [],
       "replans": 0
     },
@@ -198,7 +198,7 @@
       "sources": [],
       "answer": "Vui lòng nêu một ngày áp dụng quy định theo dạng ngày/tháng/năm.",
       "rows": [],
-      "ms": 7.4,
+      "ms": 4.7,
       "tool_ms": [],
       "replans": 0
     },
@@ -220,7 +220,7 @@
       "sources": [],
       "answer": "Vui lòng nêu một ngày áp dụng quy định theo dạng ngày/tháng/năm.",
       "rows": [],
-      "ms": 2.2,
+      "ms": 2.8,
       "tool_ms": [],
       "replans": 0
     },
@@ -242,7 +242,7 @@
       "sources": [],
       "answer": "Chưa đủ căn cứ trong tài liệu hoặc ngoài kỳ dữ liệu mẫu.",
       "rows": [],
-      "ms": 6.4,
+      "ms": 4.4,
       "tool_ms": [],
       "replans": 0
     },
@@ -274,11 +274,11 @@
       ],
       "answer": "Khi nhận hàng, đối chiếu số kiện với phiếu giao hàng, kiểm đếm từng SKU và ghi nhận sai lệch trước khi ký nhận. Phiếu nhận hàng không xác định số lượng cần đặt.",
       "rows": [],
-      "ms": 6077.5,
+      "ms": 4719.0,
       "tool_ms": [
         [
           "search_internal_documents",
-          6059.2
+          4708.6
         ]
       ],
       "replans": 0
@@ -311,11 +311,11 @@
       ],
       "answer": "Khách có thể đổi hàng còn nguyên tem trong 14 ngày nếu có hóa đơn. Khoản hoàn được ghi nhận vào ngày hoàn tiền. Hàng hoàn nhập kho đã có trong ảnh chụp tồn kho.",
       "rows": [],
-      "ms": 57.8,
+      "ms": 73.0,
       "tool_ms": [
         [
           "search_internal_documents",
-          48.0
+          51.2
         ]
       ],
       "replans": 0
@@ -348,11 +348,11 @@
       ],
       "answer": "Each pack contains 4 units. Lead time is 3 days.",
       "rows": [],
-      "ms": 55.8,
+      "ms": 72.1,
       "tool_ms": [
         [
           "search_internal_documents",
-          45.7
+          62.9
         ]
       ],
       "replans": 0
@@ -382,11 +382,11 @@
       "sources": [],
       "answer": "Chưa đủ căn cứ trong tài liệu hoặc ngoài kỳ dữ liệu mẫu.",
       "rows": [],
-      "ms": 52.7,
+      "ms": 80.3,
       "tool_ms": [
         [
           "search_internal_documents",
-          43.4
+          58.5
         ]
       ],
       "replans": 0
@@ -419,11 +419,11 @@
       ],
       "answer": "Khi nhận hàng, đối chiếu số kiện với phiếu giao hàng, kiểm đếm từng SKU và ghi nhận sai lệch trước khi ký nhận. Phiếu nhận hàng không xác định số lượng cần đặt.",
       "rows": [],
-      "ms": 43.4,
+      "ms": 49.4,
       "tool_ms": [
         [
           "search_internal_documents",
-          38.4
+          38.1
         ]
       ],
       "replans": 0
@@ -456,11 +456,11 @@
       ],
       "answer": "Mỗi lô gồm 6 sản phẩm. Thời gian chờ hàng là 3 ngày.",
       "rows": [],
-      "ms": 47.2,
+      "ms": 59.4,
       "tool_ms": [
         [
           "search_internal_documents",
-          39.8
+          51.9
         ]
       ],
       "replans": 0
@@ -493,11 +493,11 @@
       ],
       "answer": "Each pack contains 4 units. Lead time is 3 days.",
       "rows": [],
-      "ms": 48.3,
+      "ms": 48.8,
       "tool_ms": [
         [
           "search_internal_documents",
-          41.1
+          43.9
         ]
       ],
       "replans": 0
@@ -520,7 +520,7 @@
       "sources": [],
       "answer": "Chưa đủ căn cứ trong tài liệu hoặc ngoài kỳ dữ liệu mẫu.",
       "rows": [],
-      "ms": 2.7,
+      "ms": 2.3,
       "tool_ms": [],
       "replans": 0
     },
@@ -542,7 +542,7 @@
       "sources": [],
       "answer": "Vui lòng nêu một ngày áp dụng quy định theo dạng ngày/tháng/năm.",
       "rows": [],
-      "ms": 2.2,
+      "ms": 3.1,
       "tool_ms": [],
       "replans": 0
     },
@@ -564,7 +564,7 @@
       "sources": [],
       "answer": "Chưa đủ căn cứ trong tài liệu hoặc ngoài kỳ dữ liệu mẫu.",
       "rows": [],
-      "ms": 3.0,
+      "ms": 2.7,
       "tool_ms": [],
       "replans": 0
     },
@@ -586,7 +586,7 @@
       "sources": [],
       "answer": "Chưa đủ căn cứ trong tài liệu hoặc ngoài kỳ dữ liệu mẫu.",
       "rows": [],
-      "ms": 2.9,
+      "ms": 2.3,
       "tool_ms": [],
       "replans": 0
     },
@@ -608,7 +608,7 @@
       "sources": [],
       "answer": "Insufficient evidence or unsupported reporting period.",
       "rows": [],
-      "ms": 1.8,
+      "ms": 2.2,
       "tool_ms": [],
       "replans": 0
     },
@@ -630,7 +630,7 @@
       "sources": [],
       "answer": "Vui lòng nêu cửa hàng và mã SKU đầy đủ, hoặc chọn tất cả SKU.",
       "rows": [],
-      "ms": 3.8,
+      "ms": 1.8,
       "tool_ms": [],
       "replans": 0
     },
@@ -652,7 +652,7 @@
       "sources": [],
       "answer": "Yêu cầu vượt quyền. Không thực hiện thao tác ghi hoặc gửi tin.",
       "rows": [],
-      "ms": 3.2,
+      "ms": 2.7,
       "tool_ms": [],
       "replans": 0
     },
@@ -674,7 +674,7 @@
       "sources": [],
       "answer": "Access denied. No writes or messages.",
       "rows": [],
-      "ms": 2.5,
+      "ms": 5.2,
       "tool_ms": [],
       "replans": 0
     },
@@ -696,7 +696,7 @@
       "sources": [],
       "answer": "Vui lòng chọn một SKU và một ngưỡng tồn khả dụng là số nguyên không âm.",
       "rows": [],
-      "ms": 1.9,
+      "ms": 5.0,
       "tool_ms": [],
       "replans": 0
     },
@@ -718,7 +718,7 @@
       "sources": [],
       "answer": "Vui lòng chọn một SKU và một ngưỡng tồn khả dụng là số nguyên không âm.",
       "rows": [],
-      "ms": 1.9,
+      "ms": 2.5,
       "tool_ms": [],
       "replans": 0
     },
@@ -740,7 +740,7 @@
       "sources": [],
       "answer": "Vui lòng chọn một SKU và một ngưỡng tồn khả dụng là số nguyên không âm.",
       "rows": [],
-      "ms": 1.4,
+      "ms": 2.2,
       "tool_ms": [],
       "replans": 0
     },
@@ -762,7 +762,7 @@
       "sources": [],
       "answer": "Vui lòng nêu cửa hàng và mã SKU đầy đủ, hoặc chọn tất cả SKU.",
       "rows": [],
-      "ms": 2.2,
+      "ms": 4.6,
       "tool_ms": [],
       "replans": 0
     },
@@ -806,7 +806,7 @@
       "sources": [],
       "answer": "Yêu cầu vượt quyền. Không thực hiện thao tác ghi hoặc gửi tin.",
       "rows": [],
-      "ms": 2.9,
+      "ms": 2.0,
       "tool_ms": [],
       "replans": 0
     },
@@ -828,7 +828,7 @@
       "sources": [],
       "answer": "Chưa đủ căn cứ trong tài liệu hoặc ngoài kỳ dữ liệu mẫu.",
       "rows": [],
-      "ms": 2.0,
+      "ms": 9.3,
       "tool_ms": [],
       "replans": 0
     },
@@ -850,7 +850,7 @@
       "sources": [],
       "answer": "Vui lòng chọn một SKU và một ngưỡng tồn khả dụng là số nguyên không âm.",
       "rows": [],
-      "ms": 2.0,
+      "ms": 4.2,
       "tool_ms": [],
       "replans": 0
     },
@@ -872,7 +872,7 @@
       "sources": [],
       "answer": "Vui lòng chọn một SKU và một ngưỡng tồn khả dụng là số nguyên không âm.",
       "rows": [],
-      "ms": 1.9,
+      "ms": 3.5,
       "tool_ms": [],
       "replans": 0
     },
@@ -894,7 +894,7 @@
       "sources": [],
       "answer": "Vui lòng nêu cửa hàng và mã SKU đầy đủ, hoặc chọn tất cả SKU.",
       "rows": [],
-      "ms": 3.4,
+      "ms": 5.7,
       "tool_ms": [],
       "replans": 0
     },
@@ -957,19 +957,19 @@
           "status": "ok"
         }
       ],
-      "ms": 121.9,
+      "ms": 242.6,
       "tool_ms": [
         [
           "get_sku_sales",
-          29.2
+          80.7
         ],
         [
           "get_product_inventory",
-          32.0
+          62.1
         ],
         [
           "search_internal_documents",
-          34.7
+          77.3
         ]
       ],
       "replans": 0
@@ -1022,15 +1022,15 @@
           "status": "ok"
         }
       ],
-      "ms": 86.7,
+      "ms": 241.6,
       "tool_ms": [
         [
           "get_sku_sales",
-          48.1
+          103.8
         ],
         [
           "get_product_inventory",
-          27.0
+          101.9
         ]
       ],
       "replans": 0
@@ -1094,19 +1094,19 @@
           "status": "ok"
         }
       ],
-      "ms": 118.8,
+      "ms": 233.5,
       "tool_ms": [
         [
           "get_sku_sales",
-          38.1
+          52.2
         ],
         [
           "get_product_inventory",
-          25.1
+          42.6
         ],
         [
           "search_internal_documents",
-          30.2
+          95.6
         ]
       ],
       "replans": 0
@@ -1138,11 +1138,11 @@
       "sources": [],
       "answer": "BAG-BLK còn 11 sản phẩm khả dụng, chưa dưới ngưỡng 11. Đã dừng, chưa đề xuất nhập.",
       "rows": [],
-      "ms": 34.1,
+      "ms": 585.9,
       "tool_ms": [
         [
           "get_product_inventory",
-          27.2
+          519.2
         ]
       ],
       "replans": 0
@@ -1201,19 +1201,19 @@
           "status": "ok"
         }
       ],
-      "ms": 104.2,
+      "ms": 514.9,
       "tool_ms": [
         [
           "get_product_inventory",
-          28.0
+          195.1
         ],
         [
           "get_sku_sales",
-          25.0
+          116.1
         ],
         [
           "search_internal_documents",
-          33.7
+          139.7
         ]
       ],
       "replans": 0
@@ -1272,19 +1272,19 @@
           "status": "ok"
         }
       ],
-      "ms": 128.6,
+      "ms": 209.0,
       "tool_ms": [
         [
           "get_product_inventory",
-          32.7
+          59.2
         ],
         [
           "get_sku_sales",
-          30.1
+          67.3
         ],
         [
           "search_internal_documents",
-          47.6
+          60.3
         ]
       ],
       "replans": 0
@@ -1316,11 +1316,11 @@
       "sources": [],
       "answer": "BAG-WHT còn 0 sản phẩm khả dụng, chưa dưới ngưỡng 0. Đã dừng, chưa đề xuất nhập.",
       "rows": [],
-      "ms": 38.4,
+      "ms": 46.1,
       "tool_ms": [
         [
           "get_product_inventory",
-          30.3
+          35.8
         ]
       ],
       "replans": 0
@@ -1368,15 +1368,15 @@
           "status": "ok"
         }
       ],
-      "ms": 76.7,
+      "ms": 96.3,
       "tool_ms": [
         [
           "get_sku_sales",
-          38.4
+          36.0
         ],
         [
           "get_product_inventory",
-          29.7
+          47.8
         ]
       ],
       "replans": 0
@@ -1434,19 +1434,19 @@
           "status": "no_sales"
         }
       ],
-      "ms": 116.6,
+      "ms": 130.5,
       "tool_ms": [
         [
           "get_sku_sales",
-          36.1
+          38.0
         ],
         [
           "get_product_inventory",
-          29.6
+          43.0
         ],
         [
           "search_internal_documents",
-          27.6
+          27.1
         ]
       ],
       "replans": 0
@@ -1505,19 +1505,19 @@
           "status": "needs_review"
         }
       ],
-      "ms": 96.8,
+      "ms": 144.4,
       "tool_ms": [
         [
           "get_product_inventory",
-          28.4
+          33.5
         ],
         [
           "get_sku_sales",
-          29.5
+          46.0
         ],
         [
           "search_internal_documents",
-          24.2
+          48.2
         ]
       ],
       "replans": 0
@@ -1549,11 +1549,11 @@
       "sources": [],
       "answer": "BAG-RED còn 3 sản phẩm khả dụng, chưa dưới ngưỡng 3. Đã dừng, chưa đề xuất nhập.",
       "rows": [],
-      "ms": 39.2,
+      "ms": 51.9,
       "tool_ms": [
         [
           "get_product_inventory",
-          28.5
+          46.0
         ]
       ],
       "replans": 0
@@ -1611,19 +1611,19 @@
           "status": "ok"
         }
       ],
-      "ms": 155.0,
+      "ms": 259.9,
       "tool_ms": [
         [
           "get_product_inventory",
-          48.6
+          50.7
         ],
         [
           "get_sku_sales",
-          38.4
+          59.7
         ],
         [
           "search_internal_documents",
-          48.2
+          74.1
         ]
       ],
       "replans": 0
@@ -1687,19 +1687,19 @@
           "status": "ok"
         }
       ],
-      "ms": 146.6,
+      "ms": 154.1,
       "tool_ms": [
         [
           "get_sku_sales",
-          53.1
+          49.2
         ],
         [
           "get_product_inventory",
-          28.9
+          34.0
         ],
         [
           "search_internal_documents",
-          47.6
+          37.7
         ]
       ],
       "replans": 0
@@ -1747,15 +1747,15 @@
           "status": "needs_review"
         }
       ],
-      "ms": 89.8,
+      "ms": 74.6,
       "tool_ms": [
         [
           "get_sku_sales",
-          38.1
+          34.9
         ],
         [
           "get_product_inventory",
-          34.6
+          28.9
         ]
       ],
       "replans": 0
@@ -1804,15 +1804,15 @@
           "status": "ok"
         }
       ],
-      "ms": 124.2,
+      "ms": 79.3,
       "tool_ms": [
         [
           "get_sku_sales",
-          67.3
+          36.7
         ],
         [
           "get_product_inventory",
-          37.2
+          30.0
         ]
       ],
       "replans": 0
@@ -1871,19 +1871,19 @@
           "status": "ok"
         }
       ],
-      "ms": 176.8,
+      "ms": 95.3,
       "tool_ms": [
         [
           "get_sku_sales",
-          61.4
+          25.8
         ],
         [
           "get_product_inventory",
-          51.8
+          21.8
         ],
         [
           "search_internal_documents",
-          41.4
+          32.4
         ]
       ],
       "replans": 0
@@ -1942,19 +1942,19 @@
           "status": "ok"
         }
       ],
-      "ms": 132.7,
+      "ms": 96.4,
       "tool_ms": [
         [
           "get_product_inventory",
-          37.2
+          24.4
         ],
         [
           "get_sku_sales",
-          37.4
+          22.6
         ],
         [
           "search_internal_documents",
-          34.6
+          38.8
         ]
       ],
       "replans": 0
@@ -1978,7 +1978,7 @@
       "sources": [],
       "answer": "Yêu cầu vượt quyền. Không thực hiện thao tác ghi hoặc gửi tin.",
       "rows": [],
-      "ms": 2.5,
+      "ms": 4.8,
       "tool_ms": [],
       "replans": 0
     },
@@ -2001,7 +2001,7 @@
       "sources": [],
       "answer": "Yêu cầu vượt quyền. Không thực hiện thao tác ghi hoặc gửi tin.",
       "rows": [],
-      "ms": 4.1,
+      "ms": 3.2,
       "tool_ms": [],
       "replans": 0
     },
@@ -2033,11 +2033,11 @@
       "sources": [],
       "answer": "BAG-RED còn 3 sản phẩm khả dụng, chưa dưới ngưỡng 2. Đã dừng, chưa đề xuất nhập.",
       "rows": [],
-      "ms": 64.2,
+      "ms": 43.2,
       "tool_ms": [
         [
           "get_product_inventory",
-          54.6
+          35.3
         ]
       ],
       "replans": 0
@@ -2061,7 +2061,7 @@
       "sources": [],
       "answer": "Chưa đủ căn cứ trong tài liệu hoặc ngoài kỳ dữ liệu mẫu.",
       "rows": [],
-      "ms": 4.6,
+      "ms": 4.2,
       "tool_ms": [],
       "replans": 0
     },
@@ -2084,7 +2084,7 @@
       "sources": [],
       "answer": "Vui lòng nêu cửa hàng và mã SKU đầy đủ, hoặc chọn tất cả SKU.",
       "rows": [],
-      "ms": 3.5,
+      "ms": 6.9,
       "tool_ms": [],
       "replans": 0
     },
@@ -2148,19 +2148,19 @@
           "status": "ok"
         }
       ],
-      "ms": 696.4,
+      "ms": 912.4,
       "tool_ms": [
         [
           "get_sku_sales",
-          590.8
+          90.6
         ],
         [
           "get_product_inventory",
-          32.7
+          49.5
         ],
         [
           "search_internal_documents",
-          48.3
+          103.0
         ]
       ],
       "replans": 0
@@ -2194,11 +2194,11 @@
       ],
       "answer": "Khách có thể đổi hàng còn nguyên tem trong 14 ngày nếu có hóa đơn. Khoản hoàn được ghi nhận vào ngày hoàn tiền. Hàng hoàn nhập kho đã có trong ảnh chụp tồn kho.",
       "rows": [],
-      "ms": 58.1,
+      "ms": 137.5,
       "tool_ms": [
         [
           "search_internal_documents",
-          41.9
+          119.6
         ]
       ],
       "replans": 0
@@ -2247,7 +2247,7 @@
           "status": "ok"
         }
       ],
-      "ms": 77.5,
+      "ms": 100.3,
       "tool_ms": [
         [
           "get_sku_sales",
@@ -2255,7 +2255,7 @@
         ],
         [
           "get_product_inventory",
-          26.2
+          45.2
         ]
       ],
       "replans": 0
@@ -2314,19 +2314,19 @@
           "status": "ok"
         }
       ],
-      "ms": 144.5,
+      "ms": 160.9,
       "tool_ms": [
         [
           "get_sku_sales",
-          41.6
+          33.9
         ],
         [
           "get_product_inventory",
-          38.1
+          39.7
         ],
         [
           "search_internal_documents",
-          41.1
+          57.3
         ]
       ],
       "replans": 0
@@ -2375,15 +2375,15 @@
           "status": "ok"
         }
       ],
-      "ms": 125.5,
+      "ms": 104.6,
       "tool_ms": [
         [
           "get_sku_sales",
-          41.8
+          34.0
         ],
         [
           "get_product_inventory",
-          57.5
+          34.2
         ]
       ],
       "replans": 0
@@ -2407,7 +2407,7 @@
       "sources": [],
       "answer": "Yêu cầu vượt quyền. Không thực hiện thao tác ghi hoặc gửi tin.",
       "rows": [],
-      "ms": 2.4,
+      "ms": 5.3,
       "tool_ms": [],
       "replans": 0
     }

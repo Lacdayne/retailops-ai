@@ -87,7 +87,7 @@ The UI walkthrough uses a local Chromium executable, Python Playwright and FFmpe
 
 ```bash
 uv run --with playwright --env-file .env python scripts/walkthrough.py
-for name in demo agent approval; do
+for name in demo agent approval portfolio; do
   ffmpeg -y -f concat -safe 0 -i runtime/video/$name.txt -vf 'fps=10,format=yuv420p' -c:v libx264 -threads 4 -crf 15 -preset veryfast -movflags +faststart docs/$name.mp4
 done
 ```
@@ -101,6 +101,6 @@ done
 
 ## BigQuery status
 
-The local export and budget refusal tests ran. No BigQuery job ran and there is no cloud deployment. The [optional query](../db/bigquery.sql) passes a synthetic snapshot as a parameter, without persistent tables or partitions. Eight catalog records contain SKU and eligibility. The 72 completed lines contain store, timestamp, SKU and integer quantity, including two boundary controls. The result must match PostgreSQL by SKU, including zero and null values.
+The local export and budget refusal tests ran. No BigQuery job ran. The [private HTTPS exercise](private-demo.md) uses Docker on the existing Cloud computer. The [optional query](../db/bigquery.sql) passes a synthetic snapshot as a parameter, without persistent tables or partitions. Eight catalog records contain SKU and eligibility. The 72 completed lines contain store, timestamp, SKU and integer quantity, including two boundary controls. The result must match PostgreSQL by SKU, including zero and null values.
 
 An authorized user with Application Default Credentials and a sandbox project able to create query jobs may run `uv run --with google-cloud-bigquery --env-file .env python -m scripts.bigquery_check --project PROJECT_ID --execute`. The default command writes only a local file in `runtime/`. Execution requires a zero-byte dry-run estimate with a 10 MiB maximum bytes billed setting. Success or disagreement is recorded locally with the job ID and actual byte counts. Current quotas and charges must be checked independently.

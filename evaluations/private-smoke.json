@@ -1,0 +1,22 @@
+{
+  "topology": "Isolated Docker Compose on Codex Cloud, loopback HTTPS, pinned local certificate",
+  "public": false,
+  "planner": "mock",
+  "outbound_delivery": "mock",
+  "dashboard_sha256": "73789dc4f73b9e6609fe22479c967318d968e5eeb5cb77a4e31dc443176fa847",
+  "checks": {
+    "ready_mock": true,
+    "dashboard": true,
+    "anonymous_blocked": true,
+    "mock_delivery": true,
+    "support_blocked": true,
+    "analyst_no_orders": true,
+    "weekly_reconciled": true,
+    "dated_policy": true,
+    "foreign_store_denied": true,
+    "report": true,
+    "read_tools": true,
+    "trace_isolated": true,
+    "support_policy_only": true
+  }
+}

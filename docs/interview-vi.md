@@ -4,6 +4,8 @@
 
 RetailOps AI hỗ trợ quản lý cửa hàng quyết định mặt hàng nào cần bổ sung trong tuần tới. Dữ liệu trong demo là giả lập. Khi quản lý hỏi về nguy cơ hết hàng, Gemini đề xuất ba lời gọi công cụ. Backend kiểm tra quyền và mốc thời gian, rồi lấy số bán, tồn kho và quy định qua MCP. Python tính lượng cần nhập theo từng SKU. Chẳng hạn, HN01 bán 28 túi đen trong 14 ngày, còn 11 túi khả dụng nên chỉ đủ 5,5 ngày. Chính sách đặt mục tiêu 22 túi và yêu cầu nhập theo lô 4 chiếc. Vì vậy đề xuất là 12 túi. Một lỗi trong thử nghiệm là hệ thống từng trả dữ liệu 14 ngày khi người dùng chỉ hỏi 7 ngày. Sau khi bổ sung kiểm tra khoảng thời gian, hai ca sai kỳ đã dừng trước bước truy vấn.
 
+Xem thêm [bản 0.3.0 và các ý cho CV](portfolio-vi.md).
+
 ## Giải thích bản 0.2.0
 
 Mở [nhật ký bốn lượt](../evaluations/loop-gemini.json). Mỗi vòng, Gemini chọn một thao tác đọc trong phạm vi cho phép. Backend kiểm tra, gọi MCP, quan sát và quyết định dừng hay lập kế hoạch tiếp. Số 12 trong điều kiện tồn kho khác với số 12 trong lượng nhập. Điều kiện quyết định có phân tích sâu hơn hay không, còn phép tính dùng số bán, tồn khả dụng và lô 4 chiếc.
@@ -34,7 +36,7 @@ Bộ nhớ lưu thông tin cần thiết cho câu tiếp theo, không lưu nguy�
 **RetailOps AI — Inventory Replenishment Agent** · Python, PostgreSQL, FastAPI, LangGraph, MCP, Qdrant, React, Docker
 
 - A retail assistant that combines completed sales, available stock and dated policy citations to identify seven-day stockout risks and estimate pack-rounded replenishment quantities on synthetic data.
-- A four-turn Gemini demonstration with scoped memory, conditional tool calls and a separately tested missing-row recovery path. The regression suite covers 47 deterministic scenarios.
+- A four-turn Gemini demonstration with scoped memory, conditional tool calls and a separately tested missing-row recovery path. The regression suite covers 107 labelled scenarios using deterministic planning and direct checks.
 - Verified a single approval-gated Lark sandbox delivery using a synthetic six-SKU report, with a provider acknowledgment and recipient confirmation.
 
 Chỉ thêm vai trò và động từ chỉ phần việc cá nhân sau khi bạn tự xem lại mã và kiểm chứng. Codex hỗ trợ viết mã, tạo dữ liệu giả lập, chạy kiểm thử và dựng video. Hãy tự chạy lại ít nhất một truy vấn và một ca lỗi. Chỉ mô tả Lark trong phạm vi một lần gửi thử. Không ghi đã đối chiếu BigQuery hoặc đã triển khai hệ thống sản xuất khi chưa có bằng chứng. Kiểm tra ngày học, lịch thực tập, yêu cầu trong tin tuyển dụng và quyền truy cập đường dẫn trước khi gửi CV.

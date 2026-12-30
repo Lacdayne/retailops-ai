@@ -2,7 +2,13 @@
 
 Bạn có thể xem toàn bộ kịch bản chính mà không cần đăng nhập Google, Lark hay GitHub nếu đã tải tệp HTML hoặc video. Các số liệu chỉ dùng để minh họa hoạt động của một cửa hàng giả lập.
 
-## Xem bản nâng cấp 0.2.0
+## Bản 0.3.0
+
+[Video tổng hợp 4 phút 30 giây](portfolio.mp4) có phụ đề tiếng Việt. Mở **Báo cáo tuần** để so sánh hai tuần và bấm **Số bán** để xếp hạng theo số lượng. Chọn BAG-BLK để xem phép tính 2.790.000 − 95.000 = 2.695.000 đồng. Nút **Thuần** đưa bảng về thứ tự doanh thu thuần. [Ảnh minh họa](finance.png)
+
+Bản HTML dùng dữ liệu giả lập đã lưu. Trên API, quản lý và phân tích xem được số liệu tuần. Vai trò hỗ trợ chỉ tra cứu chính sách. Khi thử “Quy định theo lô ngày 31/5/2026?”, kết quả đúng là 6 sản phẩm. Từ 1/6/2026, số lượng là 4. Xem [kết quả kiểm tra](release-v3.md) và [gợi ý đưa lên CV](portfolio-vi.md).
+
+## Hội thoại có bộ nhớ
 
 [Video 1 phút 24 giây](agent.mp4) minh họa bộ nhớ, lập kế hoạch, thay đổi quyết định và tự sửa lỗi. Trong **Hỏi đáp**, chọn lần lượt bốn câu đầu. Hệ thống nhớ HN01 và BAG-BLK. Với 11 sản phẩm khả dụng, ngưỡng 10 khiến agent dừng sau một lượt đọc. Đổi ngưỡng lên 12, agent lấy thêm số bán và SOP rồi mới đề xuất. Câu cuối so sánh hai màu túi.
 
@@ -15,7 +21,7 @@ Nút **Tự sửa lỗi · MOCK** mở bản ghi thử nghiệm cố ý bỏ m�
 3. Trong **Hỏi đáp**, xem thêm bốn câu ở phần **Tra cứu độc lập**. Ba câu đầu có dữ liệu. Câu về nghỉ phép nằm ngoài tài liệu. Nhấn **Xem nhật ký** để kiểm tra công cụ, đối số, thời gian và token.
 4. Bấm **Mở bảng đề xuất** trong câu nguy cơ. **Xuất CSV** chỉ xuất những hàng đang hiển thị sau khi lọc. **Giám sát** thống kê hiệu năng của tám lượt Gemini đã ghi.
 
-Tệp HTML dùng lại phản hồi từ Gemini thật. Việc nhấn vào câu mẫu trong tệp này không phát sinh lượt gọi mới. [Video chính có chú thích tiếng Việt](demo.mp4) dài 2 phút 42 giây. [Video Lark MOCK](approval.mp4) dài 51 giây, minh họa hai quyết định khác nhau. Cả ba video không có âm thanh.
+Tệp HTML dùng lại phản hồi từ Gemini thật. Việc nhấn vào câu mẫu trong tệp này không phát sinh lượt gọi mới. [Video chính có chú thích tiếng Việt](demo.mp4) dài 2 phút 42 giây. [Video Lark MOCK](approval.mp4) dài 51 giây, minh họa hai quyết định khác nhau. Các video không có âm thanh.
 
 ## Thử phê duyệt tại máy
 
