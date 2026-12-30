@@ -54,7 +54,7 @@ services:
       ANALYST_TOKEN: ${ANALYST_TOKEN}
       APPROVER_TOKEN: ${APPROVER_TOKEN}
       LLM_MODE: ${LLM_MODE:-mock}
-      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.8-flash}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.1-flash-lite}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
     volumes:
       - report-state:/app/runtime

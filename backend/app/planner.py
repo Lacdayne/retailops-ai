@@ -116,7 +116,7 @@ def declarations(tools):
 
 
 async def propose(text, tools, meta):
-    model = os.getenv("GEMINI_MODEL", "gemini-4-hydrogen")
+    model = os.getenv("GEMINI_MODEL", "gemini-3.1-flash-lite")
     if model not in {"gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.1-flash-lite"}:
         raise ValueError("model")
     meta["model"] = model

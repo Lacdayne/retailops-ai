@@ -23,3 +23,12 @@ jobs:
       - run: uv sync --frozen --python 3.12
       - run: uv run ruff check .
       - run: uv run pytest -m 'not integration'
+      - name: Exercise PostgreSQL, Qdrant and stdio MCP with a mock planner
+        run: |
+          python3 scripts/init_env.py
+          docker compose -f compose.yaml -f compose.dev.yaml up -d --wait postgres qdrant
+          uv run python -m scripts.model
+          uv run --env-file .env python -m scripts.seed --reset-demo
+          uv run --env-file .env python -m backend.app.rag
+          uv run --env-file .env pytest -m integration
+          uv run --env-file .env python -m scripts.mcp_probe

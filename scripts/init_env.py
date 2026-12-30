@@ -13,4 +13,4 @@ keys = [
 if not os.path.exists(".env"):
     with os.fdopen(os.open(".env", os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), "w") as out:
         out.write("".join(f"{name}={token_hex(24)}\n" for name in keys))
-        out.write("LLM_MODE=mock\nGEMINI_MODEL=gemini-3.8-flash\n")
+        out.write("LLM_MODE=mock\nGEMINI_MODEL=gemini-3.1-flash-lite\n")

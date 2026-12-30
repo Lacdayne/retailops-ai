@@ -1,0 +1,385 @@
+{
+  "version": "c1aa5305e647b1e120321285636caa758c964f39",
+  "mode": "gemini",
+  "cases": [
+    {
+      "id": "policy",
+      "question": "Cửa hàng phải nhập hàng theo lô bao nhiêu sản phẩm?",
+      "tools": [
+        "search_internal_documents"
+      ],
+      "expected": {
+        "pack_size": 4,
+        "source": "SOP-INV-01:v1:3"
+      },
+      "actual": {
+        "status": "ok",
+        "request_id": "2ab86ccee6354ad7bfea7efca64e3c95",
+        "as_of": "2026-06-15T00:00:00+07:00",
+        "intent": "policy",
+        "answer": "Mỗi lô gồm 4 sản phẩm. Thời gian chờ hàng là 3 ngày.",
+        "rows": [],
+        "sources": [
+          {
+            "chunk_id": "SOP-INV-01:v1:3",
+            "document_id": "SOP-INV-01",
+            "section": "3",
+            "version": "v1",
+            "text": "## 3. Nhập hàng theo lô\nTính tốc độ bán trong 14 ngày đầy đủ. Cảnh báo khi hàng khả dụng còn đủ tối đa 7 ngày. Thời gian chờ 3 ngày, kỳ xem xét 7 ngày và dự phòng 2 sản phẩm. Làm tròn mục tiêu lên trước khi trừ tồn khả dụng. Làm tròn phần thiếu lên theo lô 4 sản phẩm. Không tự đặt hàng.",
+            "path": "data/documents/replenish.md",
+            "effective_from": "2026-06-01",
+            "effective_to": null
+          }
+        ],
+        "trace": {
+          "mode": "gemini",
+          "model": "gemini-3.1-flash-lite",
+          "proposed": [
+            {
+              "name": "search_internal_documents",
+              "arguments": {
+                "as_of": "2026-06-15T00:00:00+07:00"
+              }
+            }
+          ],
+          "executed": [
+            {
+              "name": "search_internal_documents",
+              "arguments": {
+                "as_of": "2026-06-15T00:00:00+07:00"
+              },
+              "status": "ok",
+              "source": "qdrant",
+              "ms": 3039.8
+            }
+          ],
+          "tokens_in": 583,
+          "tokens_out": 62,
+          "cost_estimate": "N/A",
+          "http": 200,
+          "tokens_total": 645,
+          "ms": 14887.3,
+          "sources": [
+            "SOP-INV-01:v1:3"
+          ],
+          "status": "ok"
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "stock",
+      "question": "HN01 đã bán bao nhiêu túi BAG-BLK trong 14 ngày trước ngày 15/06/2026? Còn bao nhiêu hàng khả dụng tại đầu ngày 15/06?",
+      "tools": [
+        "get_sku_sales",
+        "get_product_inventory"
+      ],
+      "expected": {
+        "sold_units": 28,
+        "available": 11
+      },
+      "actual": {
+        "status": "ok",
+        "request_id": "c246a304cd004a8ebce6ad88e524cb69",
+        "as_of": "2026-06-15T00:00:00+07:00",
+        "intent": "facts",
+        "answer": "BAG-BLK đã bán 28 sản phẩm trong 14 ngày. Còn 11 sản phẩm khả dụng.",
+        "rows": [
+          {
+            "store_id": "HN01",
+            "sku": "BAG-BLK",
+            "sold_units": 28,
+            "on_hand": 14,
+            "reserved": 3,
+            "available": 11,
+            "status": "ok"
+          }
+        ],
+        "sources": [],
+        "trace": {
+          "mode": "gemini",
+          "model": "gemini-3.1-flash-lite",
+          "proposed": [
+            {
+              "name": "get_sku_sales",
+              "arguments": {
+                "store_id": "HN01",
+                "start_date": "2026-06-01",
+                "end_date": "2026-06-15",
+                "sku": "BAG-BLK"
+              }
+            },
+            {
+              "name": "get_product_inventory",
+              "arguments": {
+                "sku": "BAG-BLK",
+                "as_of": "2026-06-15T00:00:00+07:00",
+                "store_id": "HN01"
+              }
+            }
+          ],
+          "executed": [
+            {
+              "name": "get_sku_sales",
+              "arguments": {
+                "store_id": "HN01",
+                "sku": "BAG-BLK",
+                "start_date": "2026-06-01",
+                "end_date": "2026-06-15"
+              },
+              "status": "ok",
+              "source": "postgres.sales",
+              "ms": 64.7
+            },
+            {
+              "name": "get_product_inventory",
+              "arguments": {
+                "store_id": "HN01",
+                "sku": "BAG-BLK",
+                "as_of": "2026-06-15T00:00:00+07:00"
+              },
+              "status": "ok",
+              "source": "postgres.inventory",
+              "ms": 26.2
+            }
+          ],
+          "tokens_in": 616,
+          "tokens_out": 126,
+          "cost_estimate": "N/A",
+          "http": 200,
+          "tokens_total": 742,
+          "ms": 1058.7,
+          "sources": [],
+          "status": "ok"
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "risk",
+      "question": "Ở cửa hàng HN01, dựa trên số bán trong 14 ngày vừa qua, SKU nào có nguy cơ hết hàng trong 7 ngày tới? Đề xuất số lượng cần nhập và cho tôi xem quy định áp dụng.",
+      "tools": [
+        "get_sku_sales",
+        "get_product_inventory",
+        "search_internal_documents"
+      ],
+      "expected": {
+        "store_id": "HN01",
+        "sku": "BAG-BLK",
+        "sold_units": 28,
+        "on_hand": 14,
+        "reserved": 3,
+        "available": 11,
+        "days_cover": 5.5,
+        "at_risk": true,
+        "suggested_qty": 12,
+        "source": "SOP-INV-01:v1:3"
+      },
+      "actual": {
+        "status": "ok",
+        "request_id": "a2cdb60cefab4ed88e9eae9da29235a9",
+        "as_of": "2026-06-15T00:00:00+07:00",
+        "intent": "risk",
+        "answer": "HN01 có 4 SKU có nguy cơ hết hàng trong 7 ngày và 2 SKU cần kiểm tra. Chỉ xem trước, chưa tạo đơn hay gửi báo cáo.",
+        "rows": [
+          {
+            "store_id": "HN01",
+            "sku": "BAG-WHT",
+            "as_of": "2026-06-15T00:00:00+07:00",
+            "sold_units": 21,
+            "on_hand": 0,
+            "reserved": 0,
+            "status": "ok",
+            "available": 0,
+            "daily_rate": 1.5,
+            "days_cover": 0.0,
+            "at_risk": true,
+            "urgent": true,
+            "target_units": 17,
+            "shortfall": 17,
+            "packs": 5,
+            "suggested_qty": 20,
+            "reason": "out_of_stock",
+            "source": "SOP-INV-01:v1:3"
+          },
+          {
+            "store_id": "HN01",
+            "sku": "BAG-RED",
+            "as_of": "2026-06-15T00:00:00+07:00",
+            "sold_units": 14,
+            "on_hand": 4,
+            "reserved": 1,
+            "status": "ok",
+            "available": 3,
+            "daily_rate": 1.0,
+            "days_cover": 3.0,
+            "at_risk": true,
+            "urgent": false,
+            "target_units": 12,
+            "shortfall": 9,
+            "packs": 3,
+            "suggested_qty": 12,
+            "reason": "seven_day_risk",
+            "source": "SOP-INV-01:v1:3"
+          },
+          {
+            "store_id": "HN01",
+            "sku": "WAL-GRN",
+            "as_of": "2026-06-15T00:00:00+07:00",
+            "sold_units": 15,
+            "on_hand": 6,
+            "reserved": 1,
+            "status": "ok",
+            "available": 5,
+            "daily_rate": 1.0714,
+            "days_cover": 4.667,
+            "at_risk": true,
+            "urgent": false,
+            "target_units": 13,
+            "shortfall": 8,
+            "packs": 2,
+            "suggested_qty": 8,
+            "reason": "seven_day_risk",
+            "source": "SOP-INV-01:v1:3"
+          },
+          {
+            "store_id": "HN01",
+            "sku": "BAG-BLK",
+            "as_of": "2026-06-15T00:00:00+07:00",
+            "sold_units": 28,
+            "on_hand": 14,
+            "reserved": 3,
+            "status": "ok",
+            "available": 11,
+            "daily_rate": 2.0,
+            "days_cover": 5.5,
+            "at_risk": true,
+            "urgent": false,
+            "target_units": 22,
+            "shortfall": 11,
+            "packs": 3,
+            "suggested_qty": 12,
+            "reason": "seven_day_risk",
+            "source": "SOP-INV-01:v1:3"
+          },
+          {
+            "store_id": "HN01",
+            "sku": "HAT-GRY",
+            "as_of": "2026-06-15T00:00:00+07:00",
+            "sold_units": null,
+            "on_hand": 10,
+            "reserved": 0,
+            "status": "needs_review",
+            "available": null,
+            "days_cover": null,
+            "at_risk": null,
+            "target_units": null,
+            "suggested_qty": null,
+            "urgent": false,
+            "reason": "new_listing",
+            "source": "SOP-INV-01:v1:3"
+          },
+          {
+            "store_id": "HN01",
+            "sku": "SCARF-PNK",
+            "as_of": "2026-06-15T00:00:00+07:00",
+            "sold_units": 0,
+            "on_hand": 0,
+            "reserved": 0,
+            "status": "needs_review",
+            "available": 0,
+            "days_cover": null,
+            "at_risk": null,
+            "target_units": null,
+            "suggested_qty": null,
+            "urgent": false,
+            "reason": "possible_stockout",
+            "source": "SOP-INV-01:v1:3"
+          }
+        ],
+        "sources": [
+          {
+            "chunk_id": "SOP-INV-01:v1:3",
+            "document_id": "SOP-INV-01",
+            "section": "3",
+            "version": "v1",
+            "text": "## 3. Nhập hàng theo lô\nTính tốc độ bán trong 14 ngày đầy đủ. Cảnh báo khi hàng khả dụng còn đủ tối đa 7 ngày. Thời gian chờ 3 ngày, kỳ xem xét 7 ngày và dự phòng 2 sản phẩm. Làm tròn mục tiêu lên trước khi trừ tồn khả dụng. Làm tròn phần thiếu lên theo lô 4 sản phẩm. Không tự đặt hàng.",
+            "path": "data/documents/replenish.md",
+            "effective_from": "2026-06-01",
+            "effective_to": null
+          }
+        ],
+        "trace": {
+          "mode": "gemini",
+          "model": "gemini-3.1-flash-lite",
+          "proposed": [
+            {
+              "name": "get_sku_sales",
+              "arguments": {
+                "start_date": "2026-06-01",
+                "store_id": "HN01",
+                "end_date": "2026-06-15"
+              }
+            },
+            {
+              "name": "get_product_inventory",
+              "arguments": {
+                "store_id": "HN01",
+                "as_of": "2026-06-15T00:00:00+07:00"
+              }
+            },
+            {
+              "name": "search_internal_documents",
+              "arguments": {
+                "as_of": "2026-06-15T00:00:00+07:00"
+              }
+            }
+          ],
+          "executed": [
+            {
+              "name": "get_sku_sales",
+              "arguments": {
+                "store_id": "HN01",
+                "start_date": "2026-06-01",
+                "end_date": "2026-06-15"
+              },
+              "status": "ok",
+              "source": "postgres.sales",
+              "ms": 145.2
+            },
+            {
+              "name": "get_product_inventory",
+              "arguments": {
+                "store_id": "HN01",
+                "as_of": "2026-06-15T00:00:00+07:00"
+              },
+              "status": "ok",
+              "source": "postgres.inventory",
+              "ms": 259.6
+            },
+            {
+              "name": "search_internal_documents",
+              "arguments": {
+                "as_of": "2026-06-15T00:00:00+07:00"
+              },
+              "status": "ok",
+              "source": "qdrant",
+              "ms": 214.7
+            }
+          ],
+          "tokens_in": 618,
+          "tokens_out": 207,
+          "cost_estimate": "N/A",
+          "http": 200,
+          "tokens_total": 825,
+          "ms": 1595.1,
+          "sources": [
+            "SOP-INV-01:v1:3"
+          ],
+          "status": "ok"
+        }
+      },
+      "pass": true
+    }
+  ]
+}

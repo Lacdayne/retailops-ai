@@ -120,7 +120,7 @@ async def chat(body: Chat, role: Role) -> Reply:
         "mode": state.mode,
         "model": "deterministic-mock"
         if state.mode == "mock"
-        else os.environ.get("GEMINI_MODEL", "gemini-4-hydrogen"),
+        else os.environ.get("GEMINI_MODEL", "gemini-3.1-flash-lite"),
         "proposed": [],
         "executed": [],
         "tokens_in": None,
@@ -166,3 +166,56 @@ def trace(request_id: str, role: Role):
     if not row or row[0] != role:
         raise HTTPException(404, "Not found")
     return row[1].trace
+
+
+class Decision(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    action: Literal["submit", "approve", "reject", "deliver"]
+    fingerprint: str = Field(pattern=r"^[0-9a-f]{64}$")
+
+
+@app.post("/api/v1/reports/{request_id}/prepare")
+def prepare(request_id: str, role: Role):
+    from .approval import prepare_business_report
+
+    if role != "manager":
+        raise HTTPException(403)
+    saved = app.state.results.get(request_id)
+    if not saved or saved[0] != role:
+        raise HTTPException(404)
+    return prepare_business_report(saved[1], role)
+
+
+@app.get("/api/v1/reports")
+def list_reports(role: Role):
+    from .approval import reports
+
+    return reports(role)
+
+
+@app.post("/api/v1/reports/{report_id}")
+def decide(report_id: str, decision: Decision, role: Role):
+    from .approval import action
+
+    return action(report_id, role, decision.action, decision.fingerprint)
+
+
+@app.get("/api/v1/session")
+async def stats(role: Role):
+    from math import ceil
+
+    items = [r.trace for owner, r in app.state.results.values() if owner == role]
+    times = sorted(t["ms"] for t in items)
+    calls = [c for trace in items for c in trace["executed"]]
+    return dict(
+        role=role,
+        mode=app.state.mode,
+        requests=len(items),
+        errors=sum(t["status"] == "unavailable" for t in items),
+        p50=times[ceil(len(times) * 0.50) - 1] if times else None,
+        p95=times[ceil(len(times) * 0.95) - 1] if times else None,
+        tokens=sum(t.get("tokens_total", 0) or 0 for t in items),
+        tools_ok=sum(c["status"] == "ok" for c in calls),
+        tools=len(calls),
+        cost="N/A",
+    )
