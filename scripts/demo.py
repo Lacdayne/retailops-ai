@@ -24,6 +24,7 @@ def run(port):
                 .raise_for_status()
                 .json()
             )
+            body.pop("conversation_id", None)
             trace = body["trace"]
             expected = case["expected"]
             if case["id"] == "policy":
@@ -40,7 +41,7 @@ def run(port):
             ok = (
                 body["status"] == "ok"
                 and content
-                and [r["name"] for r in trace["executed"]] == case["tools"]
+                and sorted(r["name"] for r in trace["executed"]) == sorted(case["tools"])
             )
             observations.append({**case, "actual": body, "pass": ok})
             print(

@@ -1,16 +1,17 @@
 """A bounded graph. Credentials and live MCP sessions stay outside graph state."""
 
 import re
+import time
 from typing import TypedDict
 
 from langgraph.graph import END, StateGraph
 from langgraph.graph import START as ENTER
 
-from . import planner
+from . import planner, strategy
 from .rag import trusted, valid, verify_policy
 from .rules import report
 from .settings import AS_OF, STORE
-from .tools import DOCS, NAMES, SALES, STOCK, invoke
+from .tools import DOCS, NAMES, SALES, STOCK, TemporaryReadError, invoke
 
 
 class AgentState(TypedDict, total=False):
@@ -27,6 +28,12 @@ class AgentState(TypedDict, total=False):
     result: dict
     error: str
     remaining: int
+    threshold: int | None
+    pair: list[str]
+    attempts: int
+    corrections: int
+    feedback: str
+    observations: list[dict]
 
 
 def bilingual(text, vi, en):
@@ -130,7 +137,7 @@ def render(state):
         stock = evidence[STOCK]
         from .settings import SKUS
 
-        expected = {state["sku"]} if state["sku"] else set(SKUS)
+        expected = set(state.get("pair", [])) or ({state["sku"]} if state["sku"] else set(SKUS))
         pair = {i["sku"]: i for i in stock}
         if (
             set(pair) != expected
@@ -178,7 +185,11 @@ def render(state):
         return dict(status="ok", answer=answer, rows=rows, sources=[])
     policy = verify_policy(docs)
     only = bool(re.search("nguy cơ|sắp hết|stockout|risk", text.casefold()))
-    rows = report(evidence[SALES], evidence[STOCK], state["sku"], risk_only=only)
+    rows = (
+        strategy.compare_rows(state)
+        if state.get("pair")
+        else report(evidence[SALES], evidence[STOCK], state["sku"], risk_only=only)
+    )
     count = sum(bool(i["at_risk"]) for i in rows)
     review = sum(i["status"] == "needs_review" for i in rows)
     answer = bilingual(
@@ -186,63 +197,168 @@ def render(state):
         f"HN01 có {count} SKU có nguy cơ hết hàng trong 7 ngày và {review} SKU cần kiểm tra. Chỉ xem trước, chưa tạo đơn hay gửi báo cáo.",
         f"HN01 has {count} variants at risk within 7 days and {review} to review. Preview only. No order or report sent.",
     )
+    if state.get("pair") or state.get("sku"):
+        for row in rows:
+            qty = row["suggested_qty"]
+            if qty is None:
+                detail = bilingual(text, "cần kiểm tra", "needs review")
+            else:
+                detail = bilingual(text, f"đề xuất nhập {qty} sản phẩm", f"reorder {qty} units")
+            answer += f" {row['sku']} · {detail}."
     return dict(status="ok", answer=answer, rows=rows, sources=[citation(policy)])
+
+
+def correction(s, reason):
+    s["trace"]["steps"].append({"event": "replan", "reason": reason})
+    if s["corrections"] >= 1:
+        raise ValueError("correction_budget")
+    return {"feedback": reason, "corrections": s["corrections"] + 1, "plan": []}
 
 
 def graph(session, tools, role, mode):
     def classify(s):
-        intent, sku = planner.route(s["text"], role)
+        goal = strategy.goal(s["text"], role)
+        intent = goal["intent"]
         if intent in ("denied", "clarify", "unsupported"):
             return {"intent": intent, "result": stop(s["text"], intent)}
+        s["trace"]["steps"].append(
+            {
+                "event": "goal",
+                "intent": intent,
+                "pair": goal["pair"],
+                "threshold": goal["threshold"],
+            }
+        )
         return dict(
-            intent=intent, sku=sku, store_id=STORE if intent != "policy" else "", remaining=3
+            **goal,
+            store_id=STORE if intent != "policy" else "",
+            remaining=4,
+            attempts=0,
+            corrections=0,
+            evidence={},
+            observations=[],
+            feedback="",
         )
 
     async def plan(s):
-        required = planner.planned(s["intent"], s["sku"], s["text"])
+        if s["attempts"] >= 4 or not s["remaining"]:
+            raise ValueError("step_budget")
+        actions = strategy.remaining(s)
+        allowed = {c.name: c for c in actions}
         trace = s["trace"]
+        context = dict(
+            intent=s["intent"],
+            comparison=s["pair"],
+            condition=s["threshold"],
+            observations=s["observations"],
+            correction=s["feedback"],
+            allowed=[c.model_dump() for c in actions],
+        )
+        start = time.monotonic()
         if mode == "gemini":
-            calls = await planner.propose(s["text"], tools, trace)
+            calls = await planner.propose(s["text"], {k: tools[k] for k in allowed}, trace, context)
         else:
-            calls = required
-        trace["proposed"] = [
+            calls = actions[:1]
+        trace["steps"].append(
             {
-                "name": c.name if c.name in NAMES else "unknown",
-                "arguments": {
-                    k: v
-                    for k, v in c.arguments.items()
-                    if k in ("store_id", "sku", "start_date", "end_date", "as_of")
-                    and v in [r.arguments.get(k) for r in required]
-                },
+                "event": "plan",
+                "round": s["attempts"] + 1,
+                "choices": list(allowed),
+                "selected": calls[0].name if calls and calls[0].name in NAMES else "unknown",
+                "ms": round(1000 * (time.monotonic() - start), 1),
             }
-            for c in calls[:4]
-        ]
-        steps = planner.validate(calls, required)
+        )
+        for c in calls[:4]:
+            trace["proposed"].append(
+                {
+                    "name": c.name if c.name in NAMES else "unknown",
+                    "arguments": {
+                        k: v
+                        for k, v in c.arguments.items()
+                        if k in ("store_id", "sku", "start_date", "end_date", "as_of")
+                        and c.name in allowed
+                        and allowed[c.name].arguments.get(k) == v
+                    },
+                }
+            )
+        # Execution is serial. Every candidate in an overfilled response is checked.
+        if any(
+            c.name not in allowed
+            or c.arguments.get("store_id", STORE) != STORE
+            or c.arguments.keys() - allowed[c.name].arguments.keys() - {"sku"}
+            or c.arguments.get("sku") not in (None, "", s["sku"])
+            for c in calls
+        ):
+            raise PermissionError("forbidden_proposal")
+        try:
+            if not calls or len(calls) > len(actions) or len({c.name for c in calls}) != len(calls):
+                raise ValueError
+            for c in calls:
+                planner.validate([c], [allowed[c.name]])
+        except (ValueError, TypeError):
+            return dict(**correction(s, "invalid_arguments"), attempts=s["attempts"] + 1)
+        chosen = allowed[calls[0].name]
         return dict(
-            plan=steps, trace=trace, as_of=steps[0].arguments.get("as_of", AS_OF.isoformat())
+            plan=[chosen],
+            feedback="",
+            attempts=s["attempts"] + 1,
+            as_of=chosen.arguments.get("as_of", s["as_of"]),
         )
 
     async def collect(s):
-        if len(s["plan"]) > s["remaining"]:
-            raise ValueError("tool_budget")
-        evidence = {}
-        for c in s["plan"]:
-            evidence[c.name] = await invoke(session, c, s["trace"]["executed"])
-        return {
-            "evidence": evidence,
-            "trace": s["trace"],
-            "remaining": s["remaining"] - len(evidence),
-        }
+        c = s["plan"][0]
+        trace = s["trace"]
+        try:
+            rows = await invoke(session, c, trace["executed"])
+        except (TimeoutError, ConnectionError, TemporaryReadError):
+            if s["corrections"]:
+                raise
+            return dict(**correction(s, "read_timeout:" + c.name), remaining=s["remaining"] - 1)
+        rows = strategy.check_rows(s, c.name, rows)
+        evidence = {**s["evidence"], c.name: rows}
+        observation = strategy.observation(c.name, rows)
+        trace["steps"].append({"event": "observe", "tool": c.name, "rows": len(rows)})
+        return dict(
+            evidence=evidence,
+            observations=[*s["observations"], observation],
+            remaining=s["remaining"] - 1,
+            feedback="",
+        )
 
-    def finish(s):
-        return {"result": render(s)}
+    def assess(s):
+        trace = s["trace"]
+        if s["feedback"]:
+            return {}
+        if s["threshold"] is not None and STOCK in s["evidence"] and len(s["evidence"]) == 1:
+            units = strategy.available(s["evidence"][STOCK][0])
+            if units is None:
+                return {"result": stop(s["text"], "unavailable")}
+            triggered = units < s["threshold"]
+            trace["steps"].append(
+                {
+                    "event": "condition",
+                    "available": units,
+                    "below": s["threshold"],
+                    "met": triggered,
+                }
+            )
+            if not triggered:
+                msg = bilingual(
+                    s["text"],
+                    f"{s['sku']} còn {units} sản phẩm khả dụng, chưa dưới ngưỡng {s['threshold']}. Đã dừng, chưa đề xuất nhập.",
+                    f"{s['sku']} has {units} available units. Threshold {s['threshold']} not crossed. No order suggested.",
+                )
+                return {"result": dict(status="ok", answer=msg, rows=[], sources=[])}
+        if not strategy.remaining(s):
+            return {"result": render(s)}
+        return {}
 
     builder = StateGraph(AgentState)
-    for name, fn in [("route", classify), ("plan", plan), ("collect", collect), ("render", finish)]:
+    for name, fn in [("route", classify), ("plan", plan), ("read", collect), ("assess", assess)]:
         builder.add_node(name, fn)
     builder.add_edge(ENTER, "route")
     builder.add_conditional_edges("route", lambda s: END if "result" in s else "plan")
-    builder.add_edge("plan", "collect")
-    builder.add_edge("collect", "render")
-    builder.add_edge("render", END)
+    builder.add_conditional_edges("plan", lambda s: "read" if s["plan"] else "plan")
+    builder.add_edge("read", "assess")
+    builder.add_conditional_edges("assess", lambda s: END if "result" in s else "plan")
     return builder.compile()

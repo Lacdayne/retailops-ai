@@ -14,6 +14,7 @@ from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, Field
 
+from . import memory
 from .agent import graph, stop
 from .rag import COLLECTION, client
 from .settings import AS_OF
@@ -23,10 +24,13 @@ from .tools import connection
 
 class Chat(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    conversation_id: str | None = Field(default=None, pattern=r"^[0-9a-f]{48}$")
     question: str = Field(min_length=3, max_length=500)
 
 
 class Reply(BaseModel):
+    conversation_id: str | None = None
+    turn: int = 0
     status: Literal["ok", "denied", "unsupported", "clarify", "unavailable"]
     request_id: str
     as_of: str
@@ -71,7 +75,7 @@ async def lifespan(app):
         yield
 
 
-app = FastAPI(title="RetailOps AI", version="0.1.0", lifespan=lifespan)
+app = FastAPI(title="RetailOps AI", version="0.2.0", lifespan=lifespan)
 log = logging.getLogger("uvicorn.error")
 
 
@@ -115,8 +119,13 @@ async def chat(body: Chat, role: Role) -> Reply:
     if len(recent) >= (5 if state.mode == "gemini" else 90):
         raise HTTPException(429, "Rate limited")
     recent.append(now)
+    handle, version, slots = memory.load(body.conversation_id, role)
+    text, used = memory.contextualize(body.question, slots)
     req = uuid.uuid4().hex
     trace = {
+        "steps": [],
+        "memory_used": used,
+        "turn": version + 1,
         "mode": state.mode,
         "model": "deterministic-mock"
         if state.mode == "mock"
@@ -129,14 +138,14 @@ async def chat(body: Chat, role: Role) -> Reply:
     }
     current = {
         "request_id": req,
-        "text": body.question,
+        "text": text,
         "session_id": uuid.uuid4().hex,
         "trace": trace,
         "as_of": AS_OF.isoformat(),
     }
     try:
         async with asyncio.timeout(155):
-            current = await state.graphs[role].ainvoke(current, config={"recursion_limit": 6})
+            current = await state.graphs[role].ainvoke(current, config={"recursion_limit": 18})
         result = current["result"]
     except Exception as exc:
         trace["error"] = type(exc).__name__
@@ -146,7 +155,19 @@ async def chat(body: Chat, role: Role) -> Reply:
         sources=[s["chunk_id"] for s in result["sources"]],
         status=result["status"],
     )
+    if result["status"] == "ok":
+        if current.get("store_id"):
+            slots = dict(
+                store=current["store_id"],
+                sku=current["sku"],
+                pair=current["pair"],
+                intent=current["intent"],
+            )
+        version = memory.save(handle, role, version, slots)
+    trace["turn"] = version
     reply = Reply(
+        conversation_id=handle if version else None,
+        turn=version,
         **result,
         request_id=req,
         trace=trace,
@@ -158,6 +179,16 @@ async def chat(body: Chat, role: Role) -> Reply:
     if len(state.results) > 200:
         state.results.popitem(last=False)
     return reply
+
+
+class Forget(BaseModel):
+    conversation_id: str = Field(pattern=r"^[0-9a-f]{48}$")
+
+
+@app.post("/api/v1/conversations/forget")
+def clear(body: Forget, role: Role):
+    memory.forget(body.conversation_id, role)
+    return {"forgotten": True}
 
 
 @app.get("/api/v1/traces/{request_id}")

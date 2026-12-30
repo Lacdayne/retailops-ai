@@ -70,6 +70,10 @@ async def connection(role):
         yield session, tools
 
 
+class TemporaryReadError(Exception):
+    pass
+
+
 async def invoke(session, call, trace):
     before = time.monotonic()
     entry = {
@@ -84,6 +88,8 @@ async def invoke(session, call, trace):
             raise ValueError("tool_validation_failed")
         data = Result.model_validate(raw.structuredContent)
         entry.update(status=data.status, source=data.source)
+        if data.status == "unavailable":
+            raise TemporaryReadError(call.name)
         if data.status == "denied":
             raise PermissionError("denied")
         if (
