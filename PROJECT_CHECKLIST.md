@@ -13,7 +13,7 @@ The engineering demo uses synthetic data. The repository and evidence are privat
 | Sprint 6 · Retrieval comparison | Verified on 12 labeled questions | [Rankings and date ablation](evaluations/retrieval.json) |
 | Sprint 7 · Interface and monitoring | Four roles, four viewport widths | [Finance](docs/finance.png),  [React UI](frontend/src/main.tsx), [screenshot](docs/demo.png), [browser checks](scripts/walkthrough.py) |
 | Sprint 8 · Private deployment | 13 HTTPS checks on Codex Cloud, loopback only | [Smoke](evaluations/private-smoke.json), [stop and rollback](docs/private-demo.md) |
-| Sprint 8 · Optional BigQuery | Local export and budget guards tested | [Query](db/bigquery.sql), [runner](scripts/bigquery_check.py), [offline tests](tests/test_bigquery.py) |
+| Sprint 8 · BigQuery | Live query matched 8/8 SKUs and 106 units, 0 bytes billed | [Redacted receipt](evaluations/bigquery.json), [Query](db/bigquery.sql), [runner](scripts/bigquery_check.py), [local replay](tests/test_bigquery.py) |
 
 ## Version 0.3.0
 
@@ -26,7 +26,6 @@ The engineering demo uses synthetic data. The repository and evidence are privat
 ## Open items
 
 - Decide how to share the portfolio. Verify reviewer access in a signed-out browser before adding the link to a CV. No public release or external submission yet.
-- BigQuery requires authorized ADC and an approved sandbox project for an actual comparison. No BigQuery job or public service exists.
 - A production rollout would need individual identities, stronger isolation, data retention configuration and larger temporal evaluation sets. The 107 labelled cases and 12 retrieval questions do not establish real-world accuracy.
 
 [Guide in Vietnamese](docs/huong-dan.md) · [Technical results](docs/evidence.md) · [Interview notes](docs/interview-vi.md)

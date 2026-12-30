@@ -16,6 +16,8 @@ Four variants need attention. The recommendation is **52 units in 13 packs**. Tw
 
 All data and policies are synthetic. No connection to HAPAS systems. This private portfolio runs locally. The standalone UI replays saved Gemini responses. The API uses a deterministic planner by default. [Report approval](docs/approval.mp4) defaults to MOCK. The optional Lark adapter requires a dedicated sandbox group, a reviewed draft and a separate live confirmation. Lark acknowledged [one approved sandbox report](evaluations/lark-sandbox.json) in a private test group. The recipient confirmed delivery. The app cannot create purchase orders. [Limits and measured outcomes](docs/evidence.md) · [Milestones](PROJECT_CHECKLIST.md)
 
+**BigQuery verification.** An [uncached GoogleSQL query](evaluations/bigquery.json) over a synthetic snapshot matched PostgreSQL for all eight SKUs and 106 units, including two zero counts and one missing history. BigQuery reported zero billed bytes. [Method and scope](docs/evidence.md#bigquery-status)
+
 ## Run locally
 
 Use Docker with Compose v2, Git, [uv](https://docs.astral.sh/uv/), Python 3.12 and Node 24. Start in a clean directory. First setup downloads container images, npm packages and a [pinned multilingual MiniLM model](scripts/model.py) with checksum verification. No API key is needed for replay, mock inference or tests.

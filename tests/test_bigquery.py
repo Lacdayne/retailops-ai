@@ -1,3 +1,7 @@
+import hashlib
+import json
+from datetime import datetime
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock
 
@@ -7,11 +11,31 @@ from scripts import bigquery_check as b
 
 
 @pytest.mark.integration
-def test_local_snapshot():
+def test_local_snapshot_matches_recorded_bigquery_job():
+    """Replay the recorded result against local SQL. CI never submits a cloud job."""
     s = b.snapshot()
-    assert len(s["catalog"]) == 8
-    assert len(s["items"]) == 72
+    receipt = json.loads(Path("evaluations/bigquery.json").read_text())
+    assert len(s["catalog"]) == receipt["catalog_size"] == 8
+    assert len(s["items"]) == receipt["input_lines"] == 72
     assert all(r["store_id"] == "HN01" for r in s["items"])
+    assert receipt["sql_sha256"] == hashlib.sha256(Path("db/bigquery.sql").read_bytes()).hexdigest()
+    assert receipt["snapshot_sha256"] == hashlib.sha256(json.dumps(s).encode()).hexdigest()
+    assert receipt["start_inclusive"] == b.START.isoformat()
+    assert receipt["end_exclusive"] == b.AS_OF.isoformat()
+    assert receipt["store"] == b.STORE == "HN01"
+    assert receipt["statement"] == "SELECT" and receipt["referenced_tables"] == 0
+    assert receipt["state"] == "DONE" and receipt["cache_hit"] is False
+    assert receipt["dry_run_bytes"] == receipt["processed_bytes"] == receipt["billed_bytes"] == 0
+    assert receipt["maximum_bytes_billed"] == b.LIMIT
+    in_window = [
+        r for r in s["items"] if b.START <= datetime.fromisoformat(r["completed_at"]) < b.AS_OF
+    ]
+    assert len(in_window) == receipt["in_window_lines"] == 70
+    local = [{"sku": r["sku"], "sold_units": r["sold_units"]} for r in b.read("sales", b.STORE)]
+    assert receipt["rows"] == local and len(local) == receipt["matched_skus"] == 8
+    assert sum(r["qty"] for r in in_window) == receipt["total_units"] == 106
+    sold = {r["sku"]: r["sold_units"] for r in local}
+    assert sold["HAT-GRY"] is None and sold["CAP-BLU"] == sold["SCARF-PNK"] == 0
 
 
 @pytest.mark.parametrize("estimate", [1, None, b.LIMIT + 1])

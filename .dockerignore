@@ -9,6 +9,7 @@
 !tests/
 !models/
 !evaluations/demo-mock.json
+!evaluations/bigquery.json
 !frontend/dist/
 **/__pycache__/
 **/*.pyc

@@ -59,4 +59,6 @@ uv run --env-file .env python -m scripts.bigquery_check
 
 103 Python tests passed. Browser checks exercised mock approval and rejection, sorting by revenue and units, row expansion, role changes, the API and offline views at widths of 390, 768, 1180 and 1440 pixels. The [private HTTPS rehearsal](../evaluations/private-smoke.json) passed 13 checks. Its local certificate and role tokens stay out of source control.
 
-The [one live Lark test](../evaluations/lark-sandbox.json) preceded this release. The recipient confirmed delivery. All later approval walkthroughs used mock delivery. Only the BigQuery snapshot export and budget/response tests ran locally. No live BigQuery job, public site, purchase order or application submission was made.
+The [one live Lark test](../evaluations/lark-sandbox.json) preceded this release. The recipient confirmed delivery. All later approval walkthroughs used mock delivery. At the v0.3.0 tag, BigQuery coverage comprised a local export and simulated budget and response tests.
+
+**After the tag.** A [live BigQuery comparison](evidence.md#bigquery-status) matched PostgreSQL for all eight SKUs and 106 units, with zero bytes billed. The [redacted results](../evaluations/bigquery.json) and their local replay test were added to main. The demo remains private. No purchase order or application was submitted.
