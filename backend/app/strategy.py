@@ -26,11 +26,17 @@ def goal(text, role):
     else:
         pair = []
     condition = re.search(
-        r"(?:nếu|if)\s+(?:(?:tồn|hàng|số lượng)\s+)?(?:khả dụng|available(?: stock)?)\s+(?:dưới|ít hơn|is below|below|<)\s*(\d{1,5})\b",
+        r"(?:nếu|if)\s+(?:(?:tồn|hàng|số lượng)\s+)?(?:khả dụng|available(?: stock)?)\s+(?:dưới|ít hơn|is below|below|<)\s*(\d{1,5})\b(?![.,]\s*\d)",
         q,
     )
     if re.search(r"\b(nếu|if)\b", q) and intent in ("risk", "facts"):
-        if not condition or intent != "risk" or not sku:
+        if (
+            not condition
+            or intent != "risk"
+            or not sku
+            or len(re.findall(r"\b(?:nếu|if)\b", q)) != 1
+            or re.search(r"\b(?:hoặc|hay là|or|and|và)\b[^?!]*\d", q[condition.end() :])
+        ):
             return {"intent": "clarify"}
     return dict(
         intent=intent, sku=sku, pair=pair, threshold=int(condition[1]) if condition else None

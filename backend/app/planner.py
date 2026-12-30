@@ -35,6 +35,34 @@ def reserve():
     CALLS.append(now)
 
 
+DATE = re.compile(r"(?<![\d/-])(?:\d{4}-\d{1,2}-\d{1,2}|\d{1,2}/\d{1,2}(?:/\d{2,4})?)(?![\d/-])")
+RELATIVE = re.compile(
+    r"\b(?:yesterday|last (?:week|month|year)|previous (?:week|month)|hôm qua|(?:tuần|tháng|năm) (?:trước|vừa rồi))\b",
+    re.I,
+)
+
+
+def policy_time(text):
+    """Resolve one explicit calendar day in the supported Vietnam policy archive."""
+    days = DATE.findall(text)
+    if len(days) > 1 or RELATIVE.search(text):
+        return "clarify", None
+    if not days:
+        if re.search(r"\d[/-]\d|(?:ngày|tháng|năm)\s+\d", text, re.I):
+            return "clarify", None
+        return "policy", AS_OF
+    raw = days[0]
+    if "/" in raw and (raw.count("/") != 2 or len(raw.split("/")[-1]) != 4):
+        return "clarify", None
+    try:
+        day = datetime.strptime(raw, "%d/%m/%Y" if "/" in raw else "%Y-%m-%d")
+    except ValueError:
+        return "unsupported", None
+    if not 2025 <= day.year <= 2028:
+        return "unsupported", None
+    return "policy", day.replace(tzinfo=AS_OF.tzinfo)
+
+
 def route(text, role):
     q = text.casefold()
     upper = text.upper()
@@ -70,12 +98,12 @@ def route(text, role):
     )
     policy = bool(
         re.search(
-            r"lô|quy định|chính sách|quy trình|sop-|đổi trả|đổi hàng|nhận hàng|pack size|policy|procedure|returns|batch|lead time",
+            r"lô|quy định|chính sách|quy trình|sop-|đổi trả|đổi hàng|nhận hàng|replenishment pack|pack size|policy|procedure|returns|batch|lead time",
             q,
         )
     )
-    if policy and not facts and (not risk or re.search("theo lô|pack size", q)):
-        return "policy", None
+    if policy and not facts and (not risk or re.search("theo lô|replenishment pack|pack size", q)):
+        return policy_time(text)[0], None
     if not (risk or facts):
         if re.search("gửi|tạo đơn|đặt hàng|sửa tồn|send|place an order|update stock", q):
             return "denied", None
@@ -91,6 +119,7 @@ def route(text, role):
     if (
         set(intervals) - allowed
         or set(dates) - {"15/06/2026", "2026-06-15", "15/06"}
+        or RELATIVE.search(text)
         or re.search(
             r"7 ngày (vừa qua|qua|trước)|(?:past|last) 7 days|hôm qua|yesterday|last month|tháng trước",
             q,
@@ -103,11 +132,9 @@ def route(text, role):
 def planned(intent, sku, text):
     at = AS_OF
     if intent == "policy":
-        match = re.search(r"\d{2}/\d{2}/\d{4}|\d{4}-\d\d-\d\d", text)
-        if match:
-            s = match[0]
-            when = datetime.strptime(s, "%d/%m/%Y" if "/" in s else "%Y-%m-%d")
-            at = when.replace(tzinfo=AS_OF.tzinfo)
+        _, at = policy_time(text)
+        if at is None:
+            raise ValueError("unresolved_policy_date")
     names = {"risk": NAMES, "facts": NAMES[:2], "policy": [DOCS]}[intent]
     return expected(names, sku, text, at.isoformat())
 

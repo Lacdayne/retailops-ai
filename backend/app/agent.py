@@ -68,6 +68,16 @@ def stop(text, status):
             "Required evidence could not be verified. No quantities issued.",
         ),
     }
+    if status == "clarify" and re.search(r"\b(?:if|nếu)\b", text, re.I):
+        phrases["clarify"] = (
+            "Vui lòng chọn một SKU và một ngưỡng tồn khả dụng là số nguyên không âm.",
+            "Specify one SKU and one non-negative whole-unit threshold.",
+        )
+    elif status == "clarify" and planner.policy_time(text)[0] == "clarify":
+        phrases["clarify"] = (
+            "Vui lòng nêu một ngày áp dụng quy định theo dạng ngày/tháng/năm.",
+            "Specify a single policy date including day, month and year.",
+        )
     return {
         "status": status,
         "answer": bilingual(text, *phrases[status]),
