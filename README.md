@@ -47,7 +47,7 @@ uv run --env-file .env python -m scripts.demo --port 8410
 
 Use a dedicated Compose project. The setup command creates the schema, **resets the demo tables** and indexes local SOP documents. Run it only on this synthetic database. The API binds to loopback. PostgreSQL, Qdrant and MCP have no public ports. Rebuild the frontend and API image when changing the bundled evidence or source.
 
-Open [the dashboard](http://127.0.0.1:8410) or [the API docs](http://127.0.0.1:8410/docs). For an offline copy, open `frontend/dist/index.html` from the build in a browser. It contains no API credentials. Use **Hỏi đáp** for recorded questions. The eight Gemini turns and one simulated recovery replay work offline. Open [the agent view](http://127.0.0.1:8410/#agent) to follow the new conversation. The private repo requires access to clone.
+Open [the dashboard](http://127.0.0.1:8410) or [the API docs](http://127.0.0.1:8410/docs). For an offline copy, open `frontend/dist/index.html` from the build in a browser. It contains no API credentials. Use **Hỏi đáp** for recorded questions. The eight Gemini turns and one simulated recovery replay work offline. Open [the agent view](http://127.0.0.1:8410/#agent) to follow the new conversation. The public repository can be cloned over HTTPS without signing in.
 
 For live local queries, click **Bản ghi demo** in the sidebar and enter only the generated demo role token from your own ignored `.env` file. A role represents one demo identity. The token stays in page memory. Reload to sign out. The context handle is stored separately in this tab. Use **Xóa bộ nhớ** to remove it. Never enter a provider key in this form.
 
