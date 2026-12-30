@@ -1,6 +1,6 @@
 # Dùng thử RetailOps AI
 
-Bạn có thể xem toàn bộ kịch bản chính mà không cần đăng nhập Google, Lark hay GitHub nếu đã tải tệp HTML hoặc video. Các số liệu chỉ dùng để minh họa hoạt động của một cửa hàng giả lập.
+[Mở demo trên trình duyệt](https://lacdayne.github.io/retailops-ai/) hoặc [xem video 4 phút 30 giây](https://lacdayne.github.io/retailops-ai/portfolio.mp4). Bạn không cần đăng nhập Google, Lark hay GitHub. Các số liệu chỉ dùng để minh họa hoạt động của một cửa hàng giả lập.
 
 ## Bản 0.3.0
 
@@ -16,7 +16,7 @@ Nút **Tự sửa lỗi · MOCK** mở bản ghi thử nghiệm cố ý bỏ m�
 
 ## Bảng nhập hàng
 
-1. Mở tệp **RetailOps-AI.html** bằng trình duyệt. Nếu dùng bản mã nguồn, làm theo [hướng dẫn cài đặt](../README.md#run-locally) để tạo tệp `frontend/dist/index.html`.
+1. Mở [bảng nhập hàng](https://lacdayne.github.io/retailops-ai/) hoặc mở tệp HTML đã tải bằng trình duyệt. Nếu dùng bản mã nguồn, làm theo [hướng dẫn cài đặt](../README.md#run-locally) để tạo tệp `frontend/dist/index.html`.
 2. Hàng **BAG-BLK** được chọn sẵn. Xem lý do hệ thống đề xuất 12 túi dù còn 11 túi có thể bán. Nhấn **SOP-INV-01** để đọc quy tắc đóng lô. Chọn **Kiểm tra** để thấy hai SKU chưa đủ căn cứ.
 3. Trong **Hỏi đáp**, xem thêm bốn câu ở phần **Tra cứu độc lập**. Ba câu đầu có dữ liệu. Câu về nghỉ phép nằm ngoài tài liệu. Nhấn **Xem nhật ký** để kiểm tra công cụ, đối số, thời gian và token.
 4. Bấm **Mở bảng đề xuất** trong câu nguy cơ. **Xuất CSV** chỉ xuất những hàng đang hiển thị sau khi lọc. **Giám sát** thống kê hiệu năng của tám lượt Gemini đã ghi.
@@ -39,6 +39,6 @@ Chế độ mặc định không gửi Lark thật và không đặt mua hàng. 
 
 ## Trước khi gửi hồ sơ
 
-Kho GitHub đang riêng tư. Người ngoài chưa thể mở liên kết repo nếu chưa được cấp quyền. Bạn có thể gửi trực tiếp tệp video hoặc HTML sau khi xem lại, hoặc chọn cách cấp quyền cho nhà tuyển dụng. Chỉ thêm đường dẫn vào CV sau khi đã thử mở bằng cửa sổ riêng tư. Tránh đưa tệp `.env`, thông tin đăng nhập, mã ứng dụng hoặc dữ liệu thực của doanh nghiệp vào hồ sơ.
+[Kho mã GitHub](https://github.com/Lacdayne/retailops-ai) và [website demo](https://lacdayne.github.io/retailops-ai/) đã công khai. Bản web dùng dữ liệu mẫu và phát lại các lượt đã ghi. Nút Video mở phần giới thiệu, mục Duyệt báo cáo minh họa quy trình bằng video mô phỏng. Website không có ô nhập mã phiên và không gửi tin Lark. Muốn chạy agent với câu hỏi mới, hãy dùng bản cục bộ theo README. Kiểm tra lại liên kết trong PDF trước khi gửi.
 
 Xem [bài tập phỏng vấn](interview-vi.md) và [bằng chứng kỹ thuật](evidence.md) để phân biệt phần chạy thật, phần mô phỏng và phần chưa xác minh.

@@ -1,7 +1,10 @@
+/// <reference types="vite/client" />
 import { useState, useEffect, useRef, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import {
   ChartColumn,
+  CodeXml,
+  CirclePlay,
   Workflow,
   Trash2,
   Brain,
@@ -41,6 +44,10 @@ import loop from "../../evaluations/loop-gemini.json";
 import missing from "../../evaluations/missing.json";
 import "@fontsource-variable/inter";
 import "./style.css";
+
+const publicDemo = import.meta.env.MODE === "pages";
+const repoUrl = "https://github.com/Lacdayne/retailops-ai";
+const walkthrough = "Video giới thiệu · 4:30";
 
 type Row = {
   sku: string;
@@ -499,6 +506,7 @@ function TraceView({ reply }: { reply: Reply }) {
   );
 }
 async function request(token: string, path: string, body?: unknown) {
+  if (publicDemo) throw new Error("Bản demo chỉ đọc dữ liệu mẫu.");
   const resp = await fetch("/api/v1/" + path, {
     method: body ? "POST" : "GET",
     headers: {
@@ -627,9 +635,7 @@ function App() {
     guard(async () => {
       const hit = samples.find((s) => s.question === q);
       if (!token && !hit)
-        throw new Error(
-          "Bản ghi chỉ hỗ trợ các câu có sẵn. Kết nối API cục bộ để hỏi thêm.",
-        );
+        throw new Error("Hãy chọn một câu hỏi trong danh sách để xem bản ghi.");
       const next: Item = token
         ? {
             question: q,
@@ -768,25 +774,45 @@ function App() {
             <ShieldCheck />
             Dữ liệu giả lập<small>Không tạo đơn mua hàng</small>
           </div>
-          <button
-            disabled={busy}
-            className="login"
-            onClick={() => {
-              setError("");
-              setModal("Phiên làm việc");
-            }}
-          >
-            <i>
-              <KeyRound />
-            </i>
-            <div>
-              {session ? roles[session.role] : "Bản ghi demo"}
-              <small>
-                {session ? session.mode + " · Đổi phiên" : "Kết nối API cục bộ"}
-              </small>
-            </div>
-            <ChevronRight />
-          </button>
+          {publicDemo ? (
+            <a
+              className="login source-link"
+              href={repoUrl}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Mở mã nguồn trên GitHub"
+              title="Mã nguồn GitHub"
+            >
+              <i>
+                <CodeXml />
+              </i>
+              <div>
+                Mã nguồn GitHub<small>RetailOps AI</small>
+              </div>
+            </a>
+          ) : (
+            <button
+              disabled={busy}
+              className="login"
+              onClick={() => {
+                setError("");
+                setModal("Phiên làm việc");
+              }}
+            >
+              <i>
+                <KeyRound />
+              </i>
+              <div>
+                {session ? roles[session.role] : "Bản ghi demo"}
+                <small>
+                  {session
+                    ? session.mode + " · Đổi phiên"
+                    : "Kết nối API cục bộ"}
+                </small>
+              </div>
+              <ChevronRight />
+            </button>
+          )}
         </div>
       </aside>
       <main>
@@ -796,23 +822,31 @@ function App() {
             HN01 <ChevronRight /> {pages[page]}
           </span>
           <div>
-            <button
-              className="mobile"
-              onClick={() => setModal("Phiên làm việc")}
-            >
-              <KeyRound />
-            </button>
+            {publicDemo ? (
+              <button className="watch" onClick={() => setModal(walkthrough)}>
+                <CirclePlay /> Video <span>4:30</span>
+              </button>
+            ) : (
+              <button
+                className="mobile"
+                onClick={() => setModal("Phiên làm việc")}
+              >
+                <KeyRound />
+              </button>
+            )}
             <span className="mode">
               <span />{" "}
-              {page === 4
-                ? token
-                  ? "API · SQL"
-                  : "Bản ghi SQL"
-                : recoveryView
-                  ? "Lỗi mô phỏng"
-                  : playback
-                    ? "Bản ghi Gemini"
-                    : "API · " + session?.mode}
+              {publicDemo && page === 2
+                ? "Lark · Mô phỏng"
+                : page === 4
+                  ? token
+                    ? "API · SQL"
+                    : "Bản ghi SQL"
+                  : recoveryView
+                    ? "Lỗi mô phỏng"
+                    : playback
+                      ? "Bản ghi Gemini"
+                      : "API · " + session?.mode}
             </span>
             <span>
               <CalendarDays />
@@ -1218,17 +1252,36 @@ function App() {
                     thể từ chối hoặc phê duyệt rồi xác nhận gửi trong vòng 15
                     phút.
                   </p>
-                  <p>
-                    Cần phiên quản lý hoặc người duyệt trên API cục bộ để thao
-                    tác.
-                  </p>
-                  <button
-                    className="btn"
-                    onClick={() => setModal("Phiên làm việc")}
-                  >
-                    <KeyRound />
-                    Phiên làm việc
-                  </button>
+                  {publicDemo ? (
+                    <>
+                      <p>
+                        Video minh họa hai quyết định duyệt và từ chối trên dữ
+                        liệu giả lập. Không gửi tin nhắn thật.
+                      </p>
+                      <video
+                        className="demo-video"
+                        src="./approval.mp4"
+                        controls
+                        playsInline
+                        preload="metadata"
+                        aria-label="Minh họa phê duyệt báo cáo Lark"
+                      />
+                    </>
+                  ) : (
+                    <>
+                      <p>
+                        Cần phiên quản lý hoặc người duyệt trên API cục bộ để
+                        thao tác.
+                      </p>
+                      <button
+                        className="btn"
+                        onClick={() => setModal("Phiên làm việc")}
+                      >
+                        <KeyRound />
+                        Phiên làm việc
+                      </button>
+                    </>
+                  )}
                 </>
               ) : !reports.length ? (
                 <p>
@@ -1370,7 +1423,7 @@ function App() {
           }}
         >
           <section
-            className="dialog"
+            className={modal === walkthrough ? "dialog film" : "dialog"}
             role="dialog"
             aria-label={modal}
             onClick={(e) => e.stopPropagation()}
@@ -1400,6 +1453,30 @@ function App() {
                 <small>
                   Hiệu lực từ {source.effective_from} · {source.path}
                 </small>
+              </>
+            ) : publicDemo ? (
+              <>
+                <video
+                  className="demo-video"
+                  src="./portfolio.mp4"
+                  controls
+                  playsInline
+                  preload="metadata"
+                  aria-label="Tổng quan RetailOps AI"
+                />
+                <p>
+                  Video có phụ đề tiếng Việt, không có âm thanh. Dữ liệu cửa
+                  hàng là giả lập. Mục Hỏi đáp phát lại các lượt gọi Gemini đã
+                  lưu.
+                </p>
+                <a
+                  className="link source-link"
+                  href={repoUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <CodeXml /> Mã nguồn GitHub
+                </a>
               </>
             ) : (
               <>

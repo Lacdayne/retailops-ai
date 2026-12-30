@@ -2,7 +2,7 @@
 
 **Which items at HN01 could sell out in seven days, and how many should the manager order?**
 
-[Full walkthrough · 4:30](docs/portfolio.mp4) · [Verification notes](docs/release-v3.md) · [Private HTTPS rehearsal](docs/private-demo.md) · [Weekly dashboard](docs/finance.png)
+**[Try the interactive demo](https://lacdayne.github.io/retailops-ai/)** · [Watch the 4:30 walkthrough](https://lacdayne.github.io/retailops-ai/portfolio.mp4) · [Verification notes](docs/release-v3.md) · [Private HTTPS rehearsal](docs/private-demo.md) · [Weekly dashboard](docs/finance.png)
 
 The latest version reconciles net sales by week and SKU, resolves policy dates and adds a support role limited to policy questions. It passed 107 labelled scenarios with deterministic planning and direct checks. The earlier real Gemini runs are linked below.
 
@@ -14,9 +14,17 @@ Four variants need attention. The recommendation is **52 units in 13 packs**. Tw
 
 ![Vietnamese inventory dashboard showing the six flagged or unresolved variants and the BAG-BLK calculation](docs/demo.png)
 
-All data and policies are synthetic. No connection to HAPAS systems. This private portfolio runs locally. The standalone UI replays saved Gemini responses. The API uses a deterministic planner by default. [Report approval](docs/approval.mp4) defaults to MOCK. The optional Lark adapter requires a dedicated sandbox group, a reviewed draft and a separate live confirmation. Lark acknowledged [one approved sandbox report](evaluations/lark-sandbox.json) in a private test group. The recipient confirmed delivery. The app cannot create purchase orders. [Limits and measured outcomes](docs/evidence.md) · [Milestones](PROJECT_CHECKLIST.md)
+All data and policies are synthetic. No connection to HAPAS systems. The public dashboard replays saved Gemini responses. It runs in the browser without credentials. The API and approval workflow run locally. The API uses a deterministic planner by default. [Report approval](docs/approval.mp4) defaults to MOCK. The optional Lark adapter requires a dedicated sandbox group, a reviewed draft and a separate live confirmation. Lark acknowledged [one approved sandbox report](evaluations/lark-sandbox.json) in a private test group. The recipient confirmed delivery. The app cannot create purchase orders. [Limits and measured outcomes](docs/evidence.md) · [Milestones](PROJECT_CHECKLIST.md)
 
 **BigQuery verification.** An [uncached GoogleSQL query](evaluations/bigquery.json) over a synthetic snapshot matched PostgreSQL for all eight SKUs and 106 units, including two zero counts and one missing history. BigQuery reported zero billed bytes. [Method and scope](docs/evidence.md#bigquery-status)
+
+## Explore the public demo
+
+1. Open [Đề xuất nhập hàng](https://lacdayne.github.io/retailops-ai/) and select BAG-BLK. Compare the 11 available units with the target and the pack size. Filter by the items that need review or export a CSV.
+2. In [Hỏi đáp](https://lacdayne.github.io/retailops-ai/#agent), select the recorded questions in order. Compare the decisions at thresholds 10 and 12 and open the MCP trace.
+3. In **Báo cáo tuần**, switch between net revenue and units sold. **Duyệt báo cáo** shows a [recorded approval and rejection](https://lacdayne.github.io/retailops-ai/approval.mp4) using mock delivery.
+
+The public build has no session form. Its content security policy blocks outbound API requests and form submissions. The static branch contains the dashboard and two captioned videos. To reproduce it after installing frontend dependencies, run `npm run --prefix frontend build:pages`. The packaging script checks the bundle and writes only the approved files to `frontend/dist-pages/`. GitHub Pages serves the root of `gh-pages` over HTTPS. The backend, local credentials, job IDs and approval ledger stay off the site.
 
 ## Run locally
 

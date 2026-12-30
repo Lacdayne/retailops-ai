@@ -13,7 +13,7 @@
 
 ## Đoạn mô tả có thể chọn cho CV tiếng Anh
 
-**RetailOps AI · Inventory Replenishment Agent**
+**RetailOps AI · Inventory Replenishment Agent** · [Demo](https://lacdayne.github.io/retailops-ai/) · [GitHub](https://github.com/Lacdayne/retailops-ai)
 Personal project with Codex-assisted development · Python, FastAPI, PostgreSQL, LangGraph, MCP, Qdrant, React, Docker
 
 - Developed a retail assistant that checks 14 days of sales, inventory and dated policy evidence to suggest pack-rounded replenishment quantities on synthetic data.
@@ -31,6 +31,6 @@ Tự viết lại phép tính của BAG-BLK và truy vấn SQL bằng cách che 
 
 ## Trước khi nộp
 
-- Hiện kho mã vẫn riêng tư. Bản HTML chạy được khi tải về, video không yêu cầu khóa API. Đường dẫn trong workspace chỉ dùng cho chủ tài khoản.
-- Sau khi chọn phương án chia sẻ, hãy kiểm tra quyền truy cập từ phiên chưa đăng nhập và bấm lại đường dẫn ngay trong PDF cuối cùng. Không gửi biên nhận riêng, khóa, tệp môi trường hay cơ sở dữ liệu.
+- [Demo](https://lacdayne.github.io/retailops-ai/) và [GitHub](https://github.com/Lacdayne/retailops-ai) đều mở được khi chưa đăng nhập. Video có phụ đề tiếng Việt. Bản web chỉ phát lại kết quả đã lưu.
+- Bấm lại cả hai liên kết ngay trong bản PDF cuối cùng bằng cửa sổ chưa đăng nhập. Không gửi biên nhận riêng, khóa, tệp môi trường hay cơ sở dữ liệu.
 - Kiểm tra tên trường, ngành, năm học, lịch thực tập và tin tuyển dụng đang còn hiệu lực. Các thông tin cá nhân này chưa được cung cấp. Chưa gửi hồ sơ hoặc liên hệ nhà tuyển dụng.

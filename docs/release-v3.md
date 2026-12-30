@@ -61,4 +61,4 @@ uv run --env-file .env python -m scripts.bigquery_check
 
 The [one live Lark test](../evaluations/lark-sandbox.json) preceded this release. The recipient confirmed delivery. All later approval walkthroughs used mock delivery. At the v0.3.0 tag, BigQuery coverage comprised a local export and simulated budget and response tests.
 
-**After the tag.** A [live BigQuery comparison](evidence.md#bigquery-status) matched PostgreSQL for all eight SKUs and 106 units, with zero bytes billed. The [redacted results](../evaluations/bigquery.json) and their local replay test were added to main. The demo remains private. No purchase order or application was submitted.
+**After the tag.** A [live BigQuery comparison](evidence.md#bigquery-status) matched PostgreSQL for all eight SKUs and 106 units, with zero bytes billed. The [redacted results](../evaluations/bigquery.json) and their local replay test were added to main. The [read-only dashboard](https://lacdayne.github.io/retailops-ai/) and source are now public. The API and live integrations remain outside the public deployment. No purchase order or application was submitted.

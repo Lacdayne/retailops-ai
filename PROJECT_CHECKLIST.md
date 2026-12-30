@@ -1,6 +1,6 @@
 # RetailOps milestones
 
-The engineering demo uses synthetic data. The repository and evidence are private. Publication, CV submission and live external messaging are separate decisions.
+The engineering demo uses synthetic data. The source and [read-only demo](https://lacdayne.github.io/retailops-ai/) are public. Only redacted evidence is included. The authenticated backend remains local.
 
 | Milestone | State | Evidence |
 | --- | --- | --- |
@@ -15,6 +15,12 @@ The engineering demo uses synthetic data. The repository and evidence are privat
 | Sprint 8 · Private deployment | 13 HTTPS checks on Codex Cloud, loopback only | [Smoke](evaluations/private-smoke.json), [stop and rollback](docs/private-demo.md) |
 | Sprint 8 · BigQuery | Live query matched 8/8 SKUs and 106 units, 0 bytes billed | [Redacted receipt](evaluations/bigquery.json), [Query](db/bigquery.sql), [runner](scripts/bigquery_check.py), [local replay](tests/test_bigquery.py) |
 
+## Public portfolio
+
+[GitHub Pages](https://lacdayne.github.io/retailops-ai/) · [Deployment](https://github.com/Lacdayne/retailops-ai/actions/runs/52768775881) · [Public build checks](frontend/pages.mjs)
+
+The dashboard, approval video and walkthrough were fetched without authentication and matched the deployed files byte for byte.
+
 ## Version 0.3.0
 
 [Walkthrough](docs/portfolio.mp4) · [Measured results](docs/release-v3.md) · [Interview and CV material](docs/portfolio-vi.md)
@@ -25,7 +31,7 @@ The engineering demo uses synthetic data. The repository and evidence are privat
 
 ## Open items
 
-- Decide how to share the portfolio. Verify reviewer access in a signed-out browser before adding the link to a CV. No public release or external submission yet.
+- Check the final PDF links and personal details before submitting a CV. No application has been sent.
 - A production rollout would need individual identities, stronger isolation, data retention configuration and larger temporal evaluation sets. The 107 labelled cases and 12 retrieval questions do not establish real-world accuracy.
 
 [Guide in Vietnamese](docs/huong-dan.md) · [Technical results](docs/evidence.md) · [Interview notes](docs/interview-vi.md)

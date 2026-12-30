@@ -5,6 +5,7 @@
   "private": true,
   "scripts": {
     "build": "tsc --noEmit && vite build",
+    "build:pages": "tsc --noEmit && vite build --mode pages --outDir dist-pages && node pages.mjs",
     "dev": "vite"
   },
   "dependencies": {

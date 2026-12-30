@@ -17,3 +17,4 @@ dist/
 *.pem
 *.key
 *credentials*.json
+frontend/dist-pages/
