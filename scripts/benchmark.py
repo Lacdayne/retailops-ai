@@ -123,7 +123,11 @@ def run(dev):
         "model": "deterministic-mock for API, none for direct checks",
         "load": "One sequential TestClient, local PostgreSQL 16, Qdrant 1.15, MCP stdio. Includes first request.",
         "cost": "N/A",
-        "retries": 0,
+        "retries": sum(
+            step["event"] == "replan"
+            for c in cases
+            for step in c["observed"].get("trace", {}).get("steps", [])
+        ),
         "passed": sum(c["pass"] for c in cases),
         "total": len(cases),
         "failed": [c["id"] for c in cases if not c["pass"]],

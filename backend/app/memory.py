@@ -45,7 +45,9 @@ def load(handle, role):
 
 
 def save(handle, role, version, slots):
-    next_value = json.dumps({k: slots[k] for k in ("store", "sku", "intent", "pair") if k in slots})
+    next_value = json.dumps(
+        {k: slots[k] for k in ("store", "sku", "intent", "pair", "threshold") if k in slots}
+    )
     expiry = int(time.time()) + TTL
     with database() as db:
         if not version:
@@ -113,6 +115,12 @@ def contextualize(text, slots):
     ):
         if slots.get("intent") == "risk":
             extra.append("reorder" if en else "đề xuất nhập")
+            if slots.get("threshold") is not None and code and not re.search(r"nếu|\bif\b", q):
+                extra.append(
+                    ("if available below " if en else "nếu khả dụng dưới ")
+                    + str(slots["threshold"])
+                )
+                used.append("threshold")
         else:
             extra.append("sales and available stock" if en else "số bán và tồn kho")
         used.append("intent")

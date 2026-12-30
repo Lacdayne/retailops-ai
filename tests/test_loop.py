@@ -102,3 +102,23 @@ def test_model_cannot_escalate_or_loop(monkeypatch, action):
         asyncio.run(g.ainvoke({"text": "HN01 tồn kho", "trace": trace, "as_of": AS_OF.isoformat()}))
     assert len(calls) == (2 if action == "bad_date" else 1)
     assert not trace["executed"]
+
+
+def test_explicit_condition_wins():
+    context = dict(store="HN01", sku="BAG-BLK", intent="risk", threshold=10)
+    expanded, used = memory.contextualize("Còn BAG-RED thì sao?", context)
+    assert "dưới 10" in expanded and "threshold" in used
+    expanded, used = memory.contextualize(
+        "Vậy nếu khả dụng dưới 12 thì nên nhập bao nhiêu?", context
+    )
+    assert "dưới 10" not in expanded and "threshold" not in used
+
+
+def test_model_budget(monkeypatch):
+    from collections import deque
+
+    monkeypatch.setattr(planner, "CALLS", deque())
+    for _ in range(5):
+        planner.reserve()
+    with pytest.raises(planner.PlannerBusy):
+        planner.reserve()

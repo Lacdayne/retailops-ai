@@ -71,7 +71,8 @@ def record():
             records.append(
                 dict(id="loop" + str(index + 1), question=question, actual=response, passed=ok)
             )
-            destination = Path("evaluations", f"loop-{mode}.json")
+            destination = Path("runtime", f"loop-{mode}.json")
+            destination.parent.mkdir(exist_ok=True)
             destination.write_text(
                 json.dumps(
                     dict(

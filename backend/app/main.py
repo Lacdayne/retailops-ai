@@ -16,6 +16,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from . import lark, memory
 from .agent import graph, stop
+from .planner import PlannerBusy
 from .rag import COLLECTION, client
 from .settings import AS_OF
 from .store import connect
@@ -147,6 +148,8 @@ async def chat(body: Chat, role: Role) -> Reply:
         async with asyncio.timeout(155):
             current = await state.graphs[role].ainvoke(current, config={"recursion_limit": 18})
         result = current["result"]
+    except PlannerBusy as exc:
+        raise HTTPException(429, "Wait for the model quota", headers={"Retry-After": "60"}) from exc
     except Exception as exc:
         trace["error"] = type(exc).__name__
         result = stop(body.question, "unavailable")
@@ -162,6 +165,7 @@ async def chat(body: Chat, role: Role) -> Reply:
                 sku=current["sku"],
                 pair=current["pair"],
                 intent=current["intent"],
+                threshold=current["threshold"],
             )
         version = memory.save(handle, role, version, slots)
     trace["turn"] = version
