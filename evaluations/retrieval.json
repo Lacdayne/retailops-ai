@@ -1,0 +1,285 @@
+{
+  "n": 12,
+  "cost": "local CPU, no external inference",
+  "weights": {
+    "dense": 1,
+    "bm25": 2.25,
+    "rrf_k": 60
+  },
+  "scores": {
+    "dense": {
+      "top1": 7,
+      "recall_at_1": 0.583,
+      "mrr_at_3": 0.764,
+      "median_ms": 81.642
+    },
+    "bm25": {
+      "top1": 11,
+      "recall_at_1": 0.917,
+      "mrr_at_3": 0.958,
+      "median_ms": 0.592
+    },
+    "hybrid": {
+      "top1": 11,
+      "recall_at_1": 0.917,
+      "mrr_at_3": 0.958,
+      "median_ms": 81.856
+    }
+  },
+  "no_date_ablation": [
+    {
+      "day": "2026-06-15",
+      "expected": "SOP-INV-01:v1:3",
+      "without_date": "SOP-INV-01:v0:3",
+      "with_date": "SOP-INV-01:v1:3"
+    },
+    {
+      "day": "2026-05-31",
+      "expected": "SOP-INV-01:v0:3",
+      "without_date": "SOP-INV-01:v0:3",
+      "with_date": "SOP-INV-01:v0:3"
+    }
+  ],
+  "cases": [
+    {
+      "day": "2026-06-15",
+      "query": "Quy định nhập hàng theo lô",
+      "gold": "SOP-INV-01:v1:3",
+      "dense": {
+        "rank": 3,
+        "top": "SOP-REC-03:v1:1",
+        "ms": 266.797
+      },
+      "bm25": {
+        "rank": 1,
+        "top": "SOP-INV-01:v1:3",
+        "ms": 1.071
+      },
+      "hybrid": {
+        "rank": 1,
+        "top": "SOP-INV-01:v1:3",
+        "ms": 267.0
+      }
+    },
+    {
+      "day": "2026-05-31",
+      "query": "Quy định nhập hàng theo lô",
+      "gold": "SOP-INV-01:v0:3",
+      "dense": {
+        "rank": 2,
+        "top": "SOP-REC-03:v1:1",
+        "ms": 84.009
+      },
+      "bm25": {
+        "rank": 1,
+        "top": "SOP-INV-01:v0:3",
+        "ms": 0.455
+      },
+      "hybrid": {
+        "rank": 1,
+        "top": "SOP-INV-01:v0:3",
+        "ms": 84.14
+      }
+    },
+    {
+      "day": "2026-06-01",
+      "query": "Cửa hàng phải nhập hàng theo lô bao nhiêu sản phẩm?",
+      "gold": "SOP-INV-01:v1:3",
+      "dense": {
+        "rank": 1,
+        "top": "SOP-INV-01:v1:3",
+        "ms": 46.78
+      },
+      "bm25": {
+        "rank": 1,
+        "top": "SOP-INV-01:v1:3",
+        "ms": 0.349
+      },
+      "hybrid": {
+        "rank": 1,
+        "top": "SOP-INV-01:v1:3",
+        "ms": 46.999
+      }
+    },
+    {
+      "day": "2026-06-15",
+      "query": "BAG-BLK cần bổ sung bao nhiêu chiếc mỗi lô?",
+      "gold": "SOP-INV-01:v1:3",
+      "dense": {
+        "rank": 2,
+        "top": "SOP-RET-02:v1:2",
+        "ms": 59.222
+      },
+      "bm25": {
+        "rank": 1,
+        "top": "SOP-INV-01:v1:3",
+        "ms": 0.662
+      },
+      "hybrid": {
+        "rank": 1,
+        "top": "SOP-INV-01:v1:3",
+        "ms": 59.368
+      }
+    },
+    {
+      "day": "2026-06-15",
+      "query": "SOP-INV-01 mục 3",
+      "gold": "SOP-INV-01:v1:3",
+      "dense": {
+        "rank": 3,
+        "top": "SOP-REC-03:v1:1",
+        "ms": 49.748
+      },
+      "bm25": {
+        "rank": 1,
+        "top": "SOP-INV-01:v1:3",
+        "ms": 4.505
+      },
+      "hybrid": {
+        "rank": 1,
+        "top": "SOP-INV-01:v1:3",
+        "ms": 50.33
+      }
+    },
+    {
+      "day": "2026-06-15",
+      "query": "Quy trình kiểm đếm trước khi ký nhận là gì?",
+      "gold": "SOP-REC-03:v1:1",
+      "dense": {
+        "rank": 1,
+        "top": "SOP-REC-03:v1:1",
+        "ms": 112.597
+      },
+      "bm25": {
+        "rank": 1,
+        "top": "SOP-REC-03:v1:1",
+        "ms": 11.43
+      },
+      "hybrid": {
+        "rank": 1,
+        "top": "SOP-REC-03:v1:1",
+        "ms": 112.954
+      }
+    },
+    {
+      "day": "2026-06-15",
+      "query": "Giao nhầm hàng thì cần đối chiếu phiếu nào?",
+      "gold": "SOP-REC-03:v1:1",
+      "dense": {
+        "rank": 1,
+        "top": "SOP-REC-03:v1:1",
+        "ms": 79.276
+      },
+      "bm25": {
+        "rank": 1,
+        "top": "SOP-REC-03:v1:1",
+        "ms": 2.74
+      },
+      "hybrid": {
+        "rank": 1,
+        "top": "SOP-REC-03:v1:1",
+        "ms": 79.571
+      }
+    },
+    {
+      "day": "2026-06-15",
+      "query": "Đổi túi còn nguyên tem cần hóa đơn không?",
+      "gold": "SOP-RET-02:v1:2",
+      "dense": {
+        "rank": 1,
+        "top": "SOP-RET-02:v1:2",
+        "ms": 96.004
+      },
+      "bm25": {
+        "rank": 1,
+        "top": "SOP-RET-02:v1:2",
+        "ms": 0.403
+      },
+      "hybrid": {
+        "rank": 1,
+        "top": "SOP-RET-02:v1:2",
+        "ms": 98.849
+      }
+    },
+    {
+      "day": "2026-06-15",
+      "query": "Khách muốn đổi trả hàng sau 14 ngày",
+      "gold": "SOP-RET-02:v1:2",
+      "dense": {
+        "rank": 1,
+        "top": "SOP-RET-02:v1:2",
+        "ms": 57.222
+      },
+      "bm25": {
+        "rank": 1,
+        "top": "SOP-RET-02:v1:2",
+        "ms": 6.404
+      },
+      "hybrid": {
+        "rank": 1,
+        "top": "SOP-RET-02:v1:2",
+        "ms": 57.67
+      }
+    },
+    {
+      "day": "2026-06-15",
+      "query": "Có được hoàn tiền nếu mua túi tháng trước?",
+      "gold": "SOP-RET-02:v1:2",
+      "dense": {
+        "rank": 1,
+        "top": "SOP-RET-02:v1:2",
+        "ms": 90.477
+      },
+      "bm25": {
+        "rank": 1,
+        "top": "SOP-RET-02:v1:2",
+        "ms": 0.476
+      },
+      "hybrid": {
+        "rank": 1,
+        "top": "SOP-RET-02:v1:2",
+        "ms": 90.681
+      }
+    },
+    {
+      "day": "2026-06-15",
+      "query": "How many items in each replenishment pack?",
+      "gold": "SOP-INV-01:v1:3",
+      "dense": {
+        "rank": 2,
+        "top": "SOP-RET-02:v1:2",
+        "ms": 119.874
+      },
+      "bm25": {
+        "rank": 2,
+        "top": "SOP-REC-03:v1:1",
+        "ms": 0.522
+      },
+      "hybrid": {
+        "rank": 2,
+        "top": "SOP-RET-02:v1:2",
+        "ms": 120.084
+      }
+    },
+    {
+      "day": "2026-06-15",
+      "query": "Thời gian chờ hàng và lượng dự phòng",
+      "gold": "SOP-INV-01:v1:3",
+      "dense": {
+        "rank": 1,
+        "top": "SOP-INV-01:v1:3",
+        "ms": 33.159
+      },
+      "bm25": {
+        "rank": 1,
+        "top": "SOP-INV-01:v1:3",
+        "ms": 0.47
+      },
+      "hybrid": {
+        "rank": 1,
+        "top": "SOP-INV-01:v1:3",
+        "ms": 33.392
+      }
+    }
+  ]
+}

@@ -8,6 +8,7 @@
 !mcp_server/
 !tests/
 !models/
+!evaluations/demo-mock.json
 !frontend/dist/
 **/__pycache__/
 **/*.pyc
