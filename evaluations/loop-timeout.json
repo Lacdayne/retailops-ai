@@ -1,0 +1,44 @@
+{
+  "mode": "gemini",
+  "revision": "f84b4e6de6c88d563fcc8ac16f49d92a9f2beb4b",
+  "cases": [
+    {
+      "id": "loop1",
+      "question": "HN01 đã bán bao nhiêu BAG-BLK và còn bao nhiêu khả dụng?",
+      "actual": {
+        "turn": 0,
+        "status": "unavailable",
+        "request_id": "3739911330ce420689ea1154ff022128",
+        "as_of": "2026-06-15T00:00:00+07:00",
+        "intent": "stopped",
+        "answer": "Thiếu dữ liệu đã xác minh. Đã dừng trước khi đưa ra số lượng.",
+        "rows": [],
+        "sources": [],
+        "trace": {
+          "steps": [
+            {
+              "event": "goal",
+              "intent": "facts",
+              "pair": [],
+              "threshold": null
+            }
+          ],
+          "memory_used": [],
+          "turn": 0,
+          "mode": "gemini",
+          "model": "gemini-3.1-flash-lite",
+          "proposed": [],
+          "executed": [],
+          "tokens_in": null,
+          "tokens_out": null,
+          "cost_estimate": "N/A",
+          "error": "ReadTimeout",
+          "ms": 38138.2,
+          "sources": [],
+          "status": "unavailable"
+        }
+      },
+      "passed": false
+    }
+  ]
+}

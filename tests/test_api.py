@@ -173,3 +173,55 @@ def test_limits_and_roles(api):
         == 429
     )
     app.state.rates["analyst"].clear()
+
+
+@pytest.mark.integration
+def test_conversation_and_condition(api, monkeypatch, tmp_path):
+    monkeypatch.setenv("MEMORY_DB", str(tmp_path / "memory.sqlite"))
+    first = ask(api, "HN01 đã bán bao nhiêu BAG-BLK?")
+    cid = first["conversation_id"]
+
+    def resume(q, role="manager"):
+        return api.post(
+            "/api/v1/chat", headers=headers(role), json={"question": q, "conversation_id": cid}
+        )
+
+    assert cid and cid not in json.dumps(first["trace"])
+    assert resume("Vậy cần nhập bao nhiêu?", "analyst").status_code == 404
+    stop = resume("Vậy nếu khả dụng dưới 11 thì đề xuất nhập").json()
+    assert len(stop["trace"]["executed"]) == 1 and not stop["rows"]
+    assert stop["turn"] == 2 and "11" in stop["answer"]
+    assert resume("Còn HCM01 thì sao?").json()["status"] == "denied"
+    yes = resume("Thế nếu khả dụng dưới 12 thì đề xuất nhập").json()
+    assert yes["turn"] == 3 and yes["rows"][0]["suggested_qty"] == 12
+    assert yes["trace"]["memory_used"] == ["store", "sku"]
+    assert len(yes["trace"]["executed"]) == 3
+    other = resume("Còn BAG-RED thì sao?").json()
+    assert other["rows"][0]["sku"] == "BAG-RED"
+    assert api.post(
+        "/api/v1/conversations/forget", headers=headers(), json={"conversation_id": cid}
+    ).json()["forgotten"]
+    assert resume("Còn BAG-RED thì sao?").status_code == 404
+    assert ask(api, "Vậy cần nhập bao nhiêu?")["status"] == "clarify"
+
+
+@pytest.mark.integration
+def test_compare_and_recover(api, monkeypatch):
+    from backend.app import agent
+
+    real = agent.invoke
+    calls = []
+
+    async def flaky(session, call, trace):
+        calls.append(call.name)
+        if len(calls) == 2:
+            raise TimeoutError
+        return await real(session, call, trace)
+
+    monkeypatch.setattr(agent, "invoke", flaky)
+    result = ask(api, "So sánh BAG-BLK và BAG-WHT tại HN01, đề xuất nhập")
+    assert [r["sku"] for r in result["rows"]] == ["BAG-WHT", "BAG-BLK"]
+    assert calls == [NAMES[0], NAMES[1], NAMES[1], NAMES[2]]
+    assert any(step["event"] == "replan" for step in result["trace"]["steps"])
+    assert ask(api, "So sánh BAG-BLK và BAG-WHT tại HCM01")["status"] == "denied"
+    assert ask(api, "So sánh BAG-BLK và BAG-WHT tại HN01", "approver")["status"] == "denied"

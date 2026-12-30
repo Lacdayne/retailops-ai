@@ -1,0 +1,8 @@
+# Explicit opt-in for an authorized sandbox. No Lark credentials in the default deployment.
+services:
+  api:
+    environment:
+      LARK_DELIVERY_MODE: live
+      LARK_APP_ID: ${LARK_APP_ID:?sandbox app required}
+      LARK_APP_SECRET: ${LARK_APP_SECRET:?sandbox secret required}
+      LARK_CHAT_ID: ${LARK_CHAT_ID:?allowlisted test group required}

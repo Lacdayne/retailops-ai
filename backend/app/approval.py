@@ -1,4 +1,4 @@
-"""Local approval ledger. No messaging SDK, outbound request or order endpoint."""
+"""Approval ledger with explicit, destination-bound delivery."""
 
 import hashlib
 import json
@@ -11,9 +11,10 @@ from pathlib import Path
 
 from fastapi import HTTPException
 
+from . import lark
 from .settings import AS_OF, SOURCE, STORE
 
-DESTINATION = "MOCK · Cung ứng HN01"
+DESTINATION = lark.MOCK_DESTINATION
 TTL = 900
 
 
@@ -62,7 +63,7 @@ def view(db, row):
     return {
         **dict(row),
         "payload": json.loads(row["payload"]),
-        "mode": "MOCK",
+        "mode": json.loads(row["payload"]).get("mode", "MOCK"),
         "events": [
             dict(x)
             for x in db.execute(
@@ -88,7 +89,8 @@ def prepare_business_report(reply, role):
     expires = int(time.time()) + TTL
     body = json.dumps(
         dict(
-            destination=DESTINATION,
+            **lark.target(),
+            message=lark.message(reply),
             store=STORE,
             as_of=reply.as_of,
             rows=reply.rows,
@@ -133,7 +135,7 @@ def mock_send(ident, payload):
     return {"code": 0, "message_id": "mock_" + ident}
 
 
-def action(ident, role, verb, fingerprint):
+def action(ident, role, verb, fingerprint, confirm_live=False):
     required, before, after = {
         "submit": ("manager", "draft", "pending"),
         "reject": ("approver", "pending", "rejected"),
@@ -145,10 +147,13 @@ def action(ident, role, verb, fingerprint):
     with ledger() as db:
         row = get(db, ident)
         payload = json.loads(row["payload"])
+        config = lark.target()
+        if verb == "deliver" and config["mode"] == "LIVE" and not confirm_live:
+            raise HTTPException(409, "Explicit live confirmation required")
         if (
             row["fingerprint"] != fingerprint
             or digest(row["payload"]) != fingerprint
-            or payload["destination"] != DESTINATION
+            or any(payload.get(k) != v for k, v in config.items())
             or payload["expires"] != row["expires"]
             or payload["request_id"] != row["request_id"]
         ):
@@ -162,14 +167,14 @@ def action(ident, role, verb, fingerprint):
         if verb != "deliver":
             return view(db, get(db, ident))
     try:
-        ack = mock_send(ident, payload)
+        ack = lark.send(ident, payload) if config["mode"] == "LIVE" else mock_send(ident, payload)
     except (TimeoutError, ConnectionError):
         ack = {}
     mid = ack.get("message_id") if ack.get("code") == 0 else None
     with ledger() as db:
         row = get(db, ident)
         if mid:
-            change(db, row, "mock", "sent", mid)
+            change(db, row, config["mode"].lower(), "sent", mid)
         elif ack.get("code") not in (None, 0):
-            change(db, row, "mock", "failed")
+            change(db, row, config["mode"].lower(), "failed")
         return view(db, get(db, ident))

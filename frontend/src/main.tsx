@@ -1,7 +1,9 @@
 import { useState, useEffect, useRef, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import {
-  ChartNoAxesColumn,
+  Workflow,
+  Trash2,
+  Brain,
   Store,
   CalendarDays,
   FileCheck2,
@@ -32,6 +34,7 @@ import {
   CheckCheck,
 } from "lucide-react";
 import archive from "../../evaluations/demo-gemini.json";
+import loop from "../../evaluations/loop-gemini.json";
 import missing from "../../evaluations/missing.json";
 import "@fontsource-variable/inter";
 import "./style.css";
@@ -62,7 +65,21 @@ type Evidence = {
   version: string;
   document_id: string;
 };
+type Step = {
+  event: string;
+  selected?: string;
+  reason?: string;
+  ms?: number;
+  tool?: string;
+  rows?: number;
+  available?: number;
+  below?: number;
+  met?: boolean;
+};
 type Trace = {
+  steps?: Step[];
+  memory_used?: string[];
+  turn?: number;
   mode: string;
   model: string;
   ms: number;
@@ -79,6 +96,8 @@ type Trace = {
   }[];
 };
 type Reply = {
+  conversation_id?: string;
+  turn?: number;
   status: string;
   request_id: string;
   intent: string;
@@ -89,6 +108,7 @@ type Reply = {
 };
 type Item = { id: string; question: string; actual: Reply };
 type Metrics = {
+  delivery: "MOCK" | "LIVE";
   role: string;
   mode: string;
   requests: number;
@@ -100,15 +120,28 @@ type Metrics = {
   tools: number;
 };
 type Report = {
+  mode: "MOCK" | "LIVE";
   id: string;
   state: string;
   expires: number;
-  payload: { destination: string; source: string; as_of: string; rows: Row[] };
+  payload: {
+    message?: string;
+    destination: string;
+    source: string;
+    as_of: string;
+    rows: Row[];
+  };
   fingerprint: string;
   message_id?: string;
   events: { actor: string; state: string }[];
 };
-const samples = [...archive.cases, missing] as unknown as Item[];
+const turns = loop.cases.filter((c) => c.passed) as unknown as Item[];
+const samples = [...archive.cases, missing, ...turns] as unknown as Item[];
+function reportStatus(r: Report, state: string) {
+  return state === "sent" && r.mode === "LIVE"
+    ? "Đã gửi qua Lark"
+    : statusText[state];
+}
 const pages = ["Nhập hàng", "Hỏi đáp", "Duyệt báo cáo", "Giám sát"];
 const glyphs = [Boxes, MessagesSquare, FileCheck2, Activity];
 const titles = [
@@ -342,6 +375,70 @@ function Detail({ r, open }: { r: Row; open: () => void }) {
     </section>
   );
 }
+const toolText: Record<string, string> = {
+  get_sku_sales: "Số bán",
+  get_product_inventory: "Tồn kho",
+  search_internal_documents: "Chính sách",
+};
+const memoryText: Record<string, string> = {
+  store: "cửa hàng",
+  sku: "SKU",
+  pair: "hai mã hàng",
+  intent: "yêu cầu",
+  threshold: "ngưỡng",
+};
+function Timeline({ trace }: { trace: Trace }) {
+  const steps =
+    trace.steps?.filter((s) => s.event !== "goal" && s.event !== "observe") ||
+    [];
+  if (!steps.length) return null;
+  return (
+    <section className="timeline">
+      <div className="line">
+        <strong>
+          <Workflow /> Các bước xử lý
+        </strong>
+        <small>{trace.turn ? "Lượt " + trace.turn : "Chưa lưu"}</small>
+      </div>
+      {!!trace.memory_used?.length && (
+        <div className="remember">
+          <Brain />
+          Đã nhớ {trace.memory_used.map((s) => memoryText[s]).join(" và ")} từ
+          lượt trước
+        </div>
+      )}
+      {steps.map((s, i) => {
+        const action = s.selected ? toolText[s.selected] : "";
+        const msg =
+          s.event === "condition"
+            ? s.met
+              ? "Tiếp tục tính lượng nhập"
+              : "Dừng theo điều kiện"
+            : s.event === "replan"
+              ? "Lập lại kế hoạch"
+              : action || "Kiểm tra đề xuất";
+        const note =
+          s.event === "condition"
+            ? format(s.available) +
+              (s.met ? " < " : " ≥ ") +
+              format(s.below) +
+              " sp"
+            : s.event === "replan"
+              ? s.reason === "invalid_arguments"
+                ? "Sửa tham số"
+                : "Thử lại truy vấn đọc"
+              : format(s.ms) + " ms lập kế hoạch";
+        return (
+          <div className="stage" key={i}>
+            <span>{i + 1}</span>
+            <b>{msg}</b>
+            <small>{note}</small>
+          </div>
+        );
+      })}
+    </section>
+  );
+}
 function TraceView({ reply }: { reply: Reply }) {
   const t = reply.trace;
   return (
@@ -357,6 +454,7 @@ function TraceView({ reply }: { reply: Reply }) {
         <br />
         Chi phí ước tính N/A
       </p>
+      <Timeline trace={t} />
       <h4>Đề xuất của mô hình</h4>
       {t.proposed.map((x, i) => (
         <div className="mono" key={i}>
@@ -396,7 +494,7 @@ async function request(token: string, path: string, body?: unknown) {
         {
           401: "Mã phiên không đúng.",
           403: "Vai trò này không có quyền.",
-          404: "Phiên đã hết. Hãy chạy lại câu hỏi.",
+          404: "Phiên đã hết. Hãy xóa bộ nhớ rồi hỏi lại.",
           409: "Báo cáo không còn hợp lệ.",
           429: "Vượt giới hạn. Vui lòng thử lại sau một phút.",
         } as Record<number, string>
@@ -409,8 +507,9 @@ function App() {
   const [page, setPage] = useState(0),
     [token, setToken] = useState(""),
     [session, setSession] = useState<Metrics>();
+  const [thread, setThread] = useState<string | null>(null);
   const [history, setHistory] = useState<Item[]>([]),
-    [item, setItem] = useState(samples[0]),
+    [item, setItem] = useState(turns[0] || samples[0]),
     [input, setInput] = useState(""),
     [busy, setBusy] = useState(false);
   const [report, setReport] = useState(demo),
@@ -447,7 +546,7 @@ function App() {
     setSource(d);
     setModal("Nguồn chính sách");
   }
-  async function guard(fn: () => Promise<void>) {
+  async function guard(fn: () => Promise<unknown>) {
     setBusy(true);
     setError("");
     try {
@@ -467,10 +566,12 @@ function App() {
     const allowed = s.role === "analyst" ? [] : await request(key, "reports");
     setSession(s);
     setReports(allowed);
+    return s.role as string;
   }
   function login() {
     guard(async () => {
-      await refresh(secret);
+      const role = await refresh(secret);
+      setThread(sessionStorage.getItem("retail:" + role));
       setToken(secret);
       setSecret("");
       setModal("");
@@ -483,21 +584,48 @@ function App() {
       setSearch("");
     });
   }
+  function forget() {
+    if (!session || !thread) return;
+    guard(async () => {
+      try {
+        await request(token, "conversations/forget", {
+          conversation_id: thread,
+        });
+      } finally {
+        sessionStorage.removeItem("retail:" + session.role);
+        setThread(null);
+        setHistory([]);
+        setItem(samples[0]);
+        setReport(demo);
+        setInput("");
+      }
+    });
+  }
   function ask(q: string) {
     if (!q.trim() || busy) return;
     guard(async () => {
       const hit = samples.find((s) => s.question === q);
       if (!token && !hit)
         throw new Error(
-          "Bản ghi chỉ hỗ trợ bốn câu có sẵn. Kết nối API cục bộ để hỏi thêm.",
+          "Bản ghi chỉ hỗ trợ các câu có sẵn. Kết nối API cục bộ để hỏi thêm.",
         );
       const next: Item = token
         ? {
             question: q,
             id: crypto.randomUUID(),
-            actual: await request(token, "chat", { question: q }),
+            actual: await request(token, "chat", {
+              question: q,
+              conversation_id: thread,
+            }),
           }
         : hit!;
+      if (token && session && next.actual.conversation_id) {
+        setThread(next.actual.conversation_id);
+        sessionStorage.setItem(
+          "retail:" + session.role,
+          next.actual.conversation_id,
+        );
+      }
       setItem(next);
       setHistory((h) =>
         [next, ...h.filter((i) => i.id !== next.id)].slice(0, 20),
@@ -521,8 +649,20 @@ function App() {
     });
   }
   function action(r: Report, verb: string) {
+    const confirm_live = verb === "deliver" && r.mode === "LIVE";
+    if (
+      confirm_live &&
+      !window.confirm(
+        "Gửi báo cáo thật qua Lark đến " +
+          r.payload.destination +
+          "?\n\n" +
+          r.payload.message,
+      )
+    )
+      return;
     guard(async () => {
       await request(token, "reports/" + r.id, {
+        confirm_live,
         action: verb,
         fingerprint: r.fingerprint,
       });
@@ -540,7 +680,7 @@ function App() {
     window.addEventListener("keydown", esc);
     return () => window.removeEventListener("keydown", esc);
   }, []);
-  const live = report.request_id !== demo.request_id;
+  const live = !samples.some((s) => s.actual.request_id === report.request_id);
   const playback =
     page === 0
       ? !live
@@ -554,8 +694,8 @@ function App() {
   const stats = session || {
     requests: records.length,
     errors: 0,
-    p50: times[1],
-    p95: times[3],
+    p50: times[Math.ceil(times.length / 2) - 1],
+    p95: times[Math.ceil(times.length * 0.95) - 1],
     tokens: records.reduce((n, t) => n + (t.tokens_total || 0), 0),
     tools_ok: tools.filter((t) => t.status === "ok").length,
     tools: tools.length,
@@ -654,7 +794,9 @@ function App() {
                   [
                     "Kỳ bán 01–14/06/2026  ·  Chốt tồn lúc 00:00 ngày 15/06",
                     "Chọn một câu hỏi để xem bằng chứng và cách hệ thống trả lời.",
-                    "Lark MOCK · Chỉ mô phỏng gửi báo cáo tới nhóm cung ứng.",
+                    session?.delivery === "LIVE"
+                      ? "Lark LIVE · Chỉ gửi khi người duyệt xác nhận nhóm nhận và nội dung."
+                      : "Lark MOCK · Chỉ mô phỏng gửi báo cáo tới nhóm cung ứng.",
                     "Số liệu vận hành · Tách riêng với bộ kiểm thử có nhãn.",
                   ][page]
                 }
@@ -816,7 +958,9 @@ function App() {
                         : "Gemini · Bản ghi"}{" "}
                       · Chỉ đọc
                     </span>
-                    {live && session?.role === "manager" ? (
+                    {live &&
+                    session?.role === "manager" &&
+                    rows.some((r) => r.suggested_qty) ? (
                       <button
                         className="link"
                         onClick={prepare}
@@ -845,8 +989,29 @@ function App() {
           {page === 1 && (
             <div className="qa">
               <section className="box questions">
-                <h3>Câu hỏi mẫu</h3>
-                {samples.map((s, i) => (
+                <h3>Hội thoại nhiều lượt</h3>
+                {turns.map((s, i) => (
+                  <button
+                    key={s.id}
+                    disabled={busy}
+                    data-case={s.id}
+                    className={item.question === s.question ? "selected" : ""}
+                    onClick={() => ask(s.question)}
+                  >
+                    <span>0{i + 1}</span>
+                    {
+                      [
+                        "Tra cứu túi đen",
+                        "Nếu còn dưới 10",
+                        "Đổi ngưỡng lên 12",
+                        "So sánh hai SKU",
+                      ][i]
+                    }
+                    <ChevronRight />
+                  </button>
+                ))}
+                <h4>Tra cứu độc lập</h4>
+                {samples.slice(0, 4).map((s, i) => (
                   <button
                     disabled={busy}
                     data-case={s.id}
@@ -879,6 +1044,19 @@ function App() {
                 )}
               </section>
               <section className="box conversation">
+                {token && (
+                  <div className="line statusMemory">
+                    <span>
+                      <Brain />
+                      {thread ? "Đang nhớ ngữ cảnh · 7 ngày" : "Hội thoại mới"}
+                    </span>
+                    {thread && (
+                      <button disabled={busy} onClick={forget}>
+                        <Trash2 /> Xóa bộ nhớ
+                      </button>
+                    )}
+                  </div>
+                )}
                 <div className="bubble">{item.question}</div>
                 {busy ? (
                   <p aria-live="polite">Đang kiểm tra bằng chứng…</p>
@@ -891,6 +1069,7 @@ function App() {
                       <span className="code">{statusText[result.status]}</span>
                     </div>
                     <p className="answer">{result.answer}</p>
+                    <Timeline trace={result.trace} />
                     {result.intent === "facts" &&
                       result.rows.map((r) => (
                         <div key={r.sku} className="fact">
@@ -960,7 +1139,9 @@ function App() {
                   </form>
                 ) : (
                   <div className="note">
-                    Bạn đang xem bản ghi của bốn câu hỏi trên dữ liệu giả lập.
+                    Bản ghi Gemini dùng dữ liệu giả lập. Chọn lần lượt các câu
+                    trong “Hội thoại nhiều lượt” để xem agent nhớ mã hàng và đổi
+                    kế hoạch.
                   </div>
                 )}
               </section>
@@ -969,18 +1150,18 @@ function App() {
           {page === 2 && (
             <section className="box pad">
               <h3>
-                <ClipboardList /> Báo cáo HN01 · MOCK
+                <ClipboardList /> Báo cáo HN01 · {session?.delivery || "MOCK"}
               </h3>
               {!token || session?.role === "analyst" ? (
                 <>
                   <p>
                     Quản lý tạo bản nháp từ kết quả đã xác minh. Người duyệt có
-                    thể từ chối hoặc phê duyệt rồi gửi mô phỏng trong vòng 15
+                    thể từ chối hoặc phê duyệt rồi xác nhận gửi trong vòng 15
                     phút.
                   </p>
                   <p>
-                    Không có kết nối gửi tin thật. Cần phiên quản lý hoặc người
-                    duyệt trên API cục bộ để thao tác.
+                    Cần phiên quản lý hoặc người duyệt trên API cục bộ để thao
+                    tác.
                   </p>
                   <button
                     className="btn"
@@ -1000,8 +1181,10 @@ function App() {
                 reports.map((r) => (
                   <article className="approval" key={r.id}>
                     <div className="line">
-                      <b>{r.payload.destination}</b>
-                      <span className="code">{statusText[r.state]}</span>
+                      <b>
+                        {r.mode} · {r.payload.destination}
+                      </b>
+                      <span className="code">{reportStatus(r, r.state)}</span>
                     </div>
                     <p>
                       Chốt {r.payload.as_of.slice(0, 10)} · {r.payload.source} ·
@@ -1014,9 +1197,17 @@ function App() {
                         <b>{format(x.suggested_qty)} sp</b>
                       </div>
                     ))}
+                    {r.mode === "LIVE" && (
+                      <div className="alert">
+                        <b>Nội dung sẽ gửi thật qua Lark</b>
+                        <pre>{r.payload.message}</pre>
+                      </div>
+                    )}
                     <small className="mono">SHA-256 · {r.fingerprint}</small>
                     <p>
-                      {r.events.map((e) => statusText[e.state]).join(" → ")}{" "}
+                      {r.events
+                        .map((e) => reportStatus(r, e.state))
+                        .join(" → ")}{" "}
                       {r.message_id && " · " + r.message_id}
                     </p>
                     <div className="actions">
@@ -1029,7 +1220,14 @@ function App() {
                             ]
                           : session?.role === "approver" &&
                               r.state === "approved"
-                            ? [["deliver", "Gửi mô phỏng"]]
+                            ? [
+                                [
+                                  "deliver",
+                                  r.mode === "LIVE"
+                                    ? "Xác nhận gửi Lark thật"
+                                    : "Gửi mô phỏng",
+                                ],
+                              ]
                             : []
                       ).map(([verb, title]) => (
                         <button
@@ -1076,7 +1274,7 @@ function App() {
                 <p>
                   {token
                     ? "Chỉ số theo vai trò trong 200 phản hồi gần nhất trên máy chủ. Danh sách dưới đây chỉ gồm các câu hỏi của phiên trình duyệt này."
-                    : "Bốn lượt chạy độc lập, có tính cả lần khởi động đầu tiên."}
+                    : "Các lượt ghi từ Gemini, có tính cả lần khởi động đầu tiên."}
                 </p>
                 {(token ? history : samples).map((s) => (
                   <button

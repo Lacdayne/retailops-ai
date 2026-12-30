@@ -1186,3 +1186,80 @@ form input {
 .step small {
   max-width: 175px;
 }
+.timeline {
+  background: #f5f9f7;
+  padding: 15px 18px;
+  border: 1px solid #dcebe5;
+  margin: 15px 0;
+  border-radius: 12px;
+  font-size: 13px;
+}
+.timeline strong,
+.remember,
+.statusMemory span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #0f6454;
+}
+.timeline .line {
+  margin-bottom: 10px;
+}
+.remember {
+  border-top: 1px solid #dfebe7;
+  padding: 10px 0 4px;
+  font-size: 12px;
+}
+.stage {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 0;
+}
+.stage span {
+  display: grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  font-weight: 660;
+  font-size: 11px;
+  color: #176555;
+  background: #dceee6;
+  border-radius: 50%;
+}
+.stage b {
+  font-weight: 560;
+}
+.stage small {
+  margin-left: auto;
+  text-align: right;
+}
+.statusMemory {
+  margin-bottom: 18px;
+  font-size: 12px;
+}
+.statusMemory button {
+  color: #a04631;
+}
+.questions button {
+  padding-top: 9px;
+  padding-bottom: 9px;
+}
+@media (max-width: 600px) {
+  .stage {
+    font-size: 11px;
+  }
+  .stage small {
+    font-size: 10px;
+  }
+  .timeline {
+    padding: 12px;
+  }
+  .statusMemory {
+    flex-wrap: wrap;
+  }
+  .reportRow,
+  .approval b {
+    overflow-wrap: anywhere;
+  }
+}

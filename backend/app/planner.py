@@ -157,7 +157,7 @@ async def propose(text, tools, meta, context):
             ),
         },
     }
-    async with httpx.AsyncClient(timeout=38, follow_redirects=False) as client:
+    async with httpx.AsyncClient(timeout=90, follow_redirects=False) as client:
         resp = await client.post(
             f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
             headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"]},

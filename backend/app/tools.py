@@ -6,6 +6,7 @@ from datetime import timedelta
 
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
+from mcp.shared.exceptions import McpError
 from pydantic import BaseModel, ConfigDict
 
 from mcp_server.server import Result
@@ -83,7 +84,12 @@ async def invoke(session, call, trace):
     }
     trace.append(entry)
     try:
-        raw = await session.call_tool(call.name, call.arguments)
+        try:
+            raw = await session.call_tool(call.name, call.arguments)
+        except McpError as exc:
+            if exc.error.code == 408:
+                raise TemporaryReadError(call.name) from exc
+            raise
         if raw.isError or not raw.structuredContent:
             raise ValueError("tool_validation_failed")
         data = Result.model_validate(raw.structuredContent)

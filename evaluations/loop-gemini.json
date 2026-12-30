@@ -1,0 +1,585 @@
+{
+  "mode": "gemini",
+  "revision": "f84b4e6de6c88d563fcc8ac16f49d92a9f2beb4b",
+  "cases": [
+    {
+      "id": "loop1",
+      "question": "HN01 đã bán bao nhiêu BAG-BLK và còn bao nhiêu khả dụng?",
+      "actual": {
+        "turn": 1,
+        "status": "ok",
+        "request_id": "ec9a2cbd8d064a89b45bf6fa49517be1",
+        "as_of": "2026-06-15T00:00:00+07:00",
+        "intent": "facts",
+        "answer": "BAG-BLK đã bán 28 sản phẩm trong 14 ngày. Còn 11 sản phẩm khả dụng.",
+        "rows": [
+          {
+            "store_id": "HN01",
+            "sku": "BAG-BLK",
+            "sold_units": 28,
+            "on_hand": 14,
+            "reserved": 3,
+            "available": 11,
+            "status": "ok"
+          }
+        ],
+        "sources": [],
+        "trace": {
+          "steps": [
+            {
+              "event": "goal",
+              "intent": "facts",
+              "pair": [],
+              "threshold": null
+            },
+            {
+              "event": "plan",
+              "round": 1,
+              "choices": [
+                "get_sku_sales",
+                "get_product_inventory"
+              ],
+              "selected": "get_sku_sales",
+              "ms": 662.7
+            },
+            {
+              "event": "observe",
+              "tool": "get_sku_sales",
+              "rows": 1
+            },
+            {
+              "event": "plan",
+              "round": 2,
+              "choices": [
+                "get_product_inventory"
+              ],
+              "selected": "get_product_inventory",
+              "ms": 668.7
+            },
+            {
+              "event": "observe",
+              "tool": "get_product_inventory",
+              "rows": 1
+            }
+          ],
+          "memory_used": [],
+          "turn": 1,
+          "mode": "gemini",
+          "model": "gemini-3.1-flash-lite",
+          "proposed": [
+            {
+              "name": "get_sku_sales",
+              "arguments": {
+                "end_date": "2026-06-15",
+                "sku": "BAG-BLK",
+                "store_id": "HN01",
+                "start_date": "2026-06-01"
+              }
+            },
+            {
+              "name": "get_product_inventory",
+              "arguments": {
+                "sku": "BAG-BLK",
+                "as_of": "2026-06-15T00:00:00+07:00",
+                "store_id": "HN01"
+              }
+            }
+          ],
+          "executed": [
+            {
+              "name": "get_sku_sales",
+              "arguments": {
+                "store_id": "HN01",
+                "sku": "BAG-BLK",
+                "start_date": "2026-06-01",
+                "end_date": "2026-06-15"
+              },
+              "status": "ok",
+              "source": "postgres.sales",
+              "ms": 56.6
+            },
+            {
+              "name": "get_product_inventory",
+              "arguments": {
+                "store_id": "HN01",
+                "sku": "BAG-BLK",
+                "as_of": "2026-06-15T00:00:00+07:00"
+              },
+              "status": "ok",
+              "source": "postgres.inventory",
+              "ms": 29.8
+            }
+          ],
+          "tokens_in": 982,
+          "tokens_out": 126,
+          "cost_estimate": "N/A",
+          "http": 200,
+          "tokens_total": 1108,
+          "ms": 1449.3,
+          "sources": [],
+          "status": "ok"
+        }
+      },
+      "passed": true
+    },
+    {
+      "id": "loop2",
+      "question": "Vậy nếu khả dụng dưới 10 thì nên nhập bao nhiêu?",
+      "actual": {
+        "turn": 2,
+        "status": "ok",
+        "request_id": "c248a899788b4307973161fe112f53ad",
+        "as_of": "2026-06-15T00:00:00+07:00",
+        "intent": "risk",
+        "answer": "BAG-BLK còn 11 sản phẩm khả dụng, chưa dưới ngưỡng 10. Đã dừng, chưa đề xuất nhập.",
+        "rows": [],
+        "sources": [],
+        "trace": {
+          "steps": [
+            {
+              "event": "goal",
+              "intent": "risk",
+              "pair": [],
+              "threshold": 10
+            },
+            {
+              "event": "plan",
+              "round": 1,
+              "choices": [
+                "get_product_inventory"
+              ],
+              "selected": "get_product_inventory",
+              "ms": 609.6
+            },
+            {
+              "event": "observe",
+              "tool": "get_product_inventory",
+              "rows": 1
+            },
+            {
+              "event": "condition",
+              "available": 11,
+              "below": 10,
+              "met": false
+            }
+          ],
+          "memory_used": [
+            "store",
+            "sku"
+          ],
+          "turn": 2,
+          "mode": "gemini",
+          "model": "gemini-3.1-flash-lite",
+          "proposed": [
+            {
+              "name": "get_product_inventory",
+              "arguments": {
+                "store_id": "HN01",
+                "as_of": "2026-06-15T00:00:00+07:00",
+                "sku": "BAG-BLK"
+              }
+            }
+          ],
+          "executed": [
+            {
+              "name": "get_product_inventory",
+              "arguments": {
+                "store_id": "HN01",
+                "sku": "BAG-BLK",
+                "as_of": "2026-06-15T00:00:00+07:00"
+              },
+              "status": "ok",
+              "source": "postgres.inventory",
+              "ms": 39.1
+            }
+          ],
+          "tokens_in": 375,
+          "tokens_out": 62,
+          "cost_estimate": "N/A",
+          "http": 200,
+          "tokens_total": 437,
+          "ms": 661.2,
+          "sources": [],
+          "status": "ok"
+        }
+      },
+      "passed": true
+    },
+    {
+      "id": "loop3",
+      "question": "Thế nếu khả dụng dưới 12 thì nên nhập bao nhiêu?",
+      "actual": {
+        "turn": 3,
+        "status": "ok",
+        "request_id": "4c9cc40c53bf4d99ba33c96654eb4b3d",
+        "as_of": "2026-06-15T00:00:00+07:00",
+        "intent": "risk",
+        "answer": "HN01 có 1 SKU có nguy cơ hết hàng trong 7 ngày và 0 SKU cần kiểm tra. Chỉ xem trước, chưa tạo đơn hay gửi báo cáo. BAG-BLK · đề xuất nhập 12 sản phẩm.",
+        "rows": [
+          {
+            "store_id": "HN01",
+            "sku": "BAG-BLK",
+            "as_of": "2026-06-15T00:00:00+07:00",
+            "sold_units": 28,
+            "on_hand": 14,
+            "reserved": 3,
+            "status": "ok",
+            "available": 11,
+            "daily_rate": 2.0,
+            "days_cover": 5.5,
+            "at_risk": true,
+            "urgent": false,
+            "target_units": 22,
+            "shortfall": 11,
+            "packs": 3,
+            "suggested_qty": 12,
+            "reason": "seven_day_risk",
+            "source": "SOP-INV-01:v1:3"
+          }
+        ],
+        "sources": [
+          {
+            "chunk_id": "SOP-INV-01:v1:3",
+            "document_id": "SOP-INV-01",
+            "section": "3",
+            "version": "v1",
+            "text": "## 3. Nhập hàng theo lô\nTính tốc độ bán trong 14 ngày đầy đủ. Cảnh báo khi hàng khả dụng còn đủ tối đa 7 ngày. Thời gian chờ 3 ngày, kỳ xem xét 7 ngày và dự phòng 2 sản phẩm. Làm tròn mục tiêu lên trước khi trừ tồn khả dụng. Làm tròn phần thiếu lên theo lô 4 sản phẩm. Không tự đặt hàng.",
+            "path": "data/documents/replenish.md",
+            "effective_from": "2026-06-01",
+            "effective_to": null
+          }
+        ],
+        "trace": {
+          "steps": [
+            {
+              "event": "goal",
+              "intent": "risk",
+              "pair": [],
+              "threshold": 12
+            },
+            {
+              "event": "plan",
+              "round": 1,
+              "choices": [
+                "get_product_inventory"
+              ],
+              "selected": "get_product_inventory",
+              "ms": 707.3
+            },
+            {
+              "event": "observe",
+              "tool": "get_product_inventory",
+              "rows": 1
+            },
+            {
+              "event": "condition",
+              "available": 11,
+              "below": 12,
+              "met": true
+            },
+            {
+              "event": "plan",
+              "round": 2,
+              "choices": [
+                "get_sku_sales",
+                "search_internal_documents"
+              ],
+              "selected": "get_sku_sales",
+              "ms": 29042.9
+            },
+            {
+              "event": "observe",
+              "tool": "get_sku_sales",
+              "rows": 1
+            },
+            {
+              "event": "plan",
+              "round": 3,
+              "choices": [
+                "search_internal_documents"
+              ],
+              "selected": "search_internal_documents",
+              "ms": 627.5
+            },
+            {
+              "event": "observe",
+              "tool": "search_internal_documents",
+              "rows": 3
+            }
+          ],
+          "memory_used": [
+            "store",
+            "sku"
+          ],
+          "turn": 3,
+          "mode": "gemini",
+          "model": "gemini-3.1-flash-lite",
+          "proposed": [
+            {
+              "name": "get_product_inventory",
+              "arguments": {
+                "sku": "BAG-BLK",
+                "as_of": "2026-06-15T00:00:00+07:00",
+                "store_id": "HN01"
+              }
+            },
+            {
+              "name": "get_sku_sales",
+              "arguments": {
+                "end_date": "2026-06-15",
+                "start_date": "2026-06-01",
+                "store_id": "HN01",
+                "sku": "BAG-BLK"
+              }
+            },
+            {
+              "name": "search_internal_documents",
+              "arguments": {
+                "as_of": "2026-06-15T00:00:00+07:00"
+              }
+            }
+          ],
+          "executed": [
+            {
+              "name": "get_product_inventory",
+              "arguments": {
+                "store_id": "HN01",
+                "sku": "BAG-BLK",
+                "as_of": "2026-06-15T00:00:00+07:00"
+              },
+              "status": "ok",
+              "source": "postgres.inventory",
+              "ms": 38.4
+            },
+            {
+              "name": "get_sku_sales",
+              "arguments": {
+                "store_id": "HN01",
+                "sku": "BAG-BLK",
+                "start_date": "2026-06-01",
+                "end_date": "2026-06-15"
+              },
+              "status": "ok",
+              "source": "postgres.sales",
+              "ms": 35.2
+            },
+            {
+              "name": "search_internal_documents",
+              "arguments": {
+                "as_of": "2026-06-15T00:00:00+07:00"
+              },
+              "status": "ok",
+              "source": "qdrant",
+              "ms": 4135.5
+            }
+          ],
+          "tokens_in": 1324,
+          "tokens_out": 187,
+          "cost_estimate": "N/A",
+          "http": 200,
+          "tokens_total": 1511,
+          "ms": 34616.7,
+          "sources": [
+            "SOP-INV-01:v1:3"
+          ],
+          "status": "ok"
+        }
+      },
+      "passed": true
+    },
+    {
+      "id": "loop4",
+      "question": "So sánh BAG-RED và BAG-BLK ở HN01, đề xuất nhập cho từng mã.",
+      "actual": {
+        "turn": 4,
+        "status": "ok",
+        "request_id": "b3fbbe27bbf44b66b2b72042ae671d27",
+        "as_of": "2026-06-15T00:00:00+07:00",
+        "intent": "risk",
+        "answer": "HN01 có 2 SKU có nguy cơ hết hàng trong 7 ngày và 0 SKU cần kiểm tra. Chỉ xem trước, chưa tạo đơn hay gửi báo cáo. BAG-RED · đề xuất nhập 12 sản phẩm. BAG-BLK · đề xuất nhập 12 sản phẩm.",
+        "rows": [
+          {
+            "store_id": "HN01",
+            "sku": "BAG-RED",
+            "as_of": "2026-06-15T00:00:00+07:00",
+            "sold_units": 14,
+            "on_hand": 4,
+            "reserved": 1,
+            "status": "ok",
+            "available": 3,
+            "daily_rate": 1.0,
+            "days_cover": 3.0,
+            "at_risk": true,
+            "urgent": false,
+            "target_units": 12,
+            "shortfall": 9,
+            "packs": 3,
+            "suggested_qty": 12,
+            "reason": "seven_day_risk",
+            "source": "SOP-INV-01:v1:3"
+          },
+          {
+            "store_id": "HN01",
+            "sku": "BAG-BLK",
+            "as_of": "2026-06-15T00:00:00+07:00",
+            "sold_units": 28,
+            "on_hand": 14,
+            "reserved": 3,
+            "status": "ok",
+            "available": 11,
+            "daily_rate": 2.0,
+            "days_cover": 5.5,
+            "at_risk": true,
+            "urgent": false,
+            "target_units": 22,
+            "shortfall": 11,
+            "packs": 3,
+            "suggested_qty": 12,
+            "reason": "seven_day_risk",
+            "source": "SOP-INV-01:v1:3"
+          }
+        ],
+        "sources": [
+          {
+            "chunk_id": "SOP-INV-01:v1:3",
+            "document_id": "SOP-INV-01",
+            "section": "3",
+            "version": "v1",
+            "text": "## 3. Nhập hàng theo lô\nTính tốc độ bán trong 14 ngày đầy đủ. Cảnh báo khi hàng khả dụng còn đủ tối đa 7 ngày. Thời gian chờ 3 ngày, kỳ xem xét 7 ngày và dự phòng 2 sản phẩm. Làm tròn mục tiêu lên trước khi trừ tồn khả dụng. Làm tròn phần thiếu lên theo lô 4 sản phẩm. Không tự đặt hàng.",
+            "path": "data/documents/replenish.md",
+            "effective_from": "2026-06-01",
+            "effective_to": null
+          }
+        ],
+        "trace": {
+          "steps": [
+            {
+              "event": "goal",
+              "intent": "risk",
+              "pair": [
+                "BAG-RED",
+                "BAG-BLK"
+              ],
+              "threshold": null
+            },
+            {
+              "event": "plan",
+              "round": 1,
+              "choices": [
+                "get_sku_sales",
+                "get_product_inventory",
+                "search_internal_documents"
+              ],
+              "selected": "get_sku_sales",
+              "ms": 693.1
+            },
+            {
+              "event": "observe",
+              "tool": "get_sku_sales",
+              "rows": 2
+            },
+            {
+              "event": "plan",
+              "round": 2,
+              "choices": [
+                "get_product_inventory",
+                "search_internal_documents"
+              ],
+              "selected": "get_product_inventory",
+              "ms": 472.4
+            },
+            {
+              "event": "observe",
+              "tool": "get_product_inventory",
+              "rows": 2
+            },
+            {
+              "event": "plan",
+              "round": 3,
+              "choices": [
+                "search_internal_documents"
+              ],
+              "selected": "search_internal_documents",
+              "ms": 671.2
+            },
+            {
+              "event": "observe",
+              "tool": "search_internal_documents",
+              "rows": 3
+            }
+          ],
+          "memory_used": [],
+          "turn": 4,
+          "mode": "gemini",
+          "model": "gemini-3.1-flash-lite",
+          "proposed": [
+            {
+              "name": "get_sku_sales",
+              "arguments": {
+                "end_date": "2026-06-15",
+                "start_date": "2026-06-01",
+                "store_id": "HN01"
+              }
+            },
+            {
+              "name": "get_product_inventory",
+              "arguments": {
+                "as_of": "2026-06-15T00:00:00+07:00",
+                "store_id": "HN01"
+              }
+            },
+            {
+              "name": "search_internal_documents",
+              "arguments": {
+                "as_of": "2026-06-15T00:00:00+07:00"
+              }
+            }
+          ],
+          "executed": [
+            {
+              "name": "get_sku_sales",
+              "arguments": {
+                "store_id": "HN01",
+                "start_date": "2026-06-01",
+                "end_date": "2026-06-15"
+              },
+              "status": "ok",
+              "source": "postgres.sales",
+              "ms": 37.3
+            },
+            {
+              "name": "get_product_inventory",
+              "arguments": {
+                "store_id": "HN01",
+                "as_of": "2026-06-15T00:00:00+07:00"
+              },
+              "status": "ok",
+              "source": "postgres.inventory",
+              "ms": 35.3
+            },
+            {
+              "name": "search_internal_documents",
+              "arguments": {
+                "as_of": "2026-06-15T00:00:00+07:00"
+              },
+              "status": "ok",
+              "source": "qdrant",
+              "ms": 162.7
+            }
+          ],
+          "tokens_in": 1705,
+          "tokens_out": 180,
+          "cost_estimate": "N/A",
+          "http": 200,
+          "tokens_total": 1885,
+          "ms": 2128.5,
+          "sources": [
+            "SOP-INV-01:v1:3"
+          ],
+          "status": "ok"
+        }
+      },
+      "passed": true
+    }
+  ]
+}

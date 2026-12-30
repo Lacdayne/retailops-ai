@@ -14,7 +14,7 @@ from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import memory
+from . import lark, memory
 from .agent import graph, stop
 from .rag import COLLECTION, client
 from .settings import AS_OF
@@ -201,6 +201,7 @@ def trace(request_id: str, role: Role):
 
 class Decision(BaseModel):
     model_config = ConfigDict(extra="forbid")
+    confirm_live: bool = Field(default=False, strict=True)
     action: Literal["submit", "approve", "reject", "deliver"]
     fingerprint: str = Field(pattern=r"^[0-9a-f]{64}$")
 
@@ -228,7 +229,7 @@ def list_reports(role: Role):
 def decide(report_id: str, decision: Decision, role: Role):
     from .approval import action
 
-    return action(report_id, role, decision.action, decision.fingerprint)
+    return action(report_id, role, decision.action, decision.fingerprint, decision.confirm_live)
 
 
 @app.get("/api/v1/session")
@@ -240,6 +241,7 @@ async def stats(role: Role):
     calls = [c for trace in items for c in trace["executed"]]
     return dict(
         role=role,
+        delivery=lark.mode(),
         mode=app.state.mode,
         requests=len(items),
         errors=sum(t["status"] == "unavailable" for t in items),
