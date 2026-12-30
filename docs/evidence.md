@@ -1,5 +1,7 @@
 # Reproduction and evidence
 
+The numeric tables below describe the original v0.1 baseline. See [v0.2 agent verification](agent-v2.md) for the current loop, scoped memory, recovery, Lark adapter and rerun results.
+
 ## What was exercised
 
 All examples use a fictional HN01 store. A second store, HCM01, contains overlapping SKUs for isolation tests. The observed sales window starts on June 1 and ends just before June 15, 2026 in Asia/Ho_Chi_Minh. The inventory snapshot must match midnight exactly.
@@ -79,13 +81,13 @@ uv run --env-file .env python -m scripts.bigquery_check
 uv run --env-file .env uvicorn backend.app.main:app --host 127.0.0.1 --port 8410
 ```
 
-Keep `LLM_MODE=mock` during tests. To run a **separate** Gemini trial, supply the provider key to the host API process only, set the two model variables from the README and run the same server command. Run `uv run --env-file .env python -m scripts.demo` from a second terminal. The script replaces the corresponding local trace file, so preserve any earlier run before recording. Stop the API with Ctrl+C. Stop the dev databases with `docker compose -f compose.yaml -f compose.dev.yaml down`.
+Keep `LLM_MODE=mock` during tests. To run a **separate** Gemini trial, supply the provider key to the host API process only, set the two model variables from the README and run the same server command. Run `uv run --env-file .env python -m scripts.demo` from a second terminal. The script writes evaluations/v2-demo-MODE.json separately from the original replay files. Stop the API with Ctrl+C. Stop the dev databases with `docker compose -f compose.yaml -f compose.dev.yaml down`.
 
-The UI walkthrough uses a local Chromium executable, Python Playwright and FFmpeg. With the mock API on 8410 and a fresh demo report ledger, run the following from the project root. It exercises access switching, mock decisions, CSV download and widths of 390, 768, 1180 and 1440 pixels. It regenerates the screenshot and two annotated sequences.
+The UI walkthrough uses a local Chromium executable, Python Playwright and FFmpeg. With the mock API on 8410 and a fresh demo report ledger, run the following from the project root. It exercises access switching, mock decisions, CSV download and widths of 390, 768, 1180 and 1440 pixels. It regenerates the screenshot and three annotated sequences.
 
 ```bash
 uv run --with playwright --env-file .env python scripts/walkthrough.py
-for name in demo approval; do
+for name in demo agent approval; do
   ffmpeg -y -f concat -safe 0 -i runtime/video/$name.txt -vf 'fps=10,format=yuv420p' -c:v libx264 -threads 4 -crf 15 -preset veryfast -movflags +faststart docs/$name.mp4
 done
 ```
@@ -93,8 +95,8 @@ done
 ## Safety and limits
 
 - Role tokens are local demo identities. Each role shares a single identity across browser sessions. A production system would need per-user authentication and revocation. One API process retains at most 200 responses in memory with role-gated trace access. Clear by stopping the process. Docker stdout retention depends on the host logging configuration.
-- Writes are isolated in a SQLite ledger. The recipient is fixed. Every draft binds content, source, destination, request ID and 15-minute expiry. Changes invalidate the fingerprint. A single transaction records the uncertain dispatch state before any mock call. Replays cannot send again. A timeout stays unresolved until manual reconciliation. Ledger records age out on subsequent access after about 30 days.
-- The API does not enable cross-origin access. JSON POST requires a length of at most 8 KiB. A question has up to 500 characters. The single-process rate limit per role is 90 mock or 5 Gemini queries per minute. Each accepted question uses at most one model invocation and three read-only calls. Query validation is deliberately narrow and can miss unfamiliar phrasing. There is no automatic retry for external actions.
+- Writes are isolated in a SQLite ledger. The recipient is fixed. Every draft binds content, source, destination, request ID and 15-minute expiry. Changes invalidate the fingerprint. A single transaction records the uncertain dispatch state before dispatch. Replays cannot send again. A timeout stays unresolved until manual reconciliation. Ledger records age out on subsequent access after about 30 days.
+- The API does not enable cross-origin access. JSON POST requires a length of at most 8 KiB. A question has up to 500 characters. The single-process rate limit per role is 90 mock or 5 Gemini queries per minute. Version 0.2 permits up to four planning rounds and four read calls, including one correction. The Gemini budget is five calls per minute across roles in one process. Query validation is deliberately narrow and can miss unfamiliar phrasing. An ambiguous send is never retried. An explicit expired-token rejection allows one refresh with the same UUID.
 - The vector corpus is bounded at 50 eligible sections. A changed document requires review of the manifest in source control before use. The finance report is an independent SQL exercise. No extra financial tools are exposed to Gemini.
 
 ## BigQuery status
