@@ -69,9 +69,17 @@ def route(text, role):
         return "clarify", None
     if role == "approver":
         return "denied", None
-    if re.search(r"\b(?!7\b|14\b)\d+ (?:ngày|days?)", q) or any(
-        x not in ["15/06/2026", "2026-06-15"]
-        for x in re.findall(r"\d{1,2}/\d{1,2}/\d{4}|\d{4}-\d\d-\d\d", text)
+    # Seven days is a risk horizon only. It is never an available sales window.
+    intervals = re.findall(r"\b(\d+)\s*(?:ngày|days?)\b", q)
+    allowed = {"14", "7"} if risk else {"14"}
+    dates = re.findall(r"\b(?:\d{4}-\d\d-\d\d|\d{1,2}/\d{1,2}(?:/\d{4})?)\b", text)
+    if (
+        set(intervals) - allowed
+        or set(dates) - {"15/06/2026", "2026-06-15", "15/06"}
+        or re.search(
+            r"7 ngày (vừa qua|qua|trước)|(?:past|last) 7 days|hôm qua|yesterday|last month|tháng trước",
+            q,
+        )
     ):
         return "unsupported", None
     return ("risk" if risk else "facts"), sku

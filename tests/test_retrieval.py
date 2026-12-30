@@ -46,3 +46,17 @@ def test_T10_lifecycle(tmp_path: Path):
     with pytest.raises(ValueError):
         verify_policy(retrieve(q, db=db))
     db.close()
+
+
+def test_binding_and_future():
+    doc = documents()[SOURCE]
+    assert trusted(doc)
+    for changes in (dict(path="other.md"), dict(effective_from="2020-01-01"), dict(start_day=0)):
+        assert not trusted(dict(doc, **changes))
+    future = dict(
+        doc,
+        version="v2",
+        effective_from="2027-01-01",
+        text=doc["text"].replace("4 sản phẩm", "8 sản phẩm"),
+    )
+    assert verify_policy([doc, future]) == doc

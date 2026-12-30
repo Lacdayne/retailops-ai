@@ -113,11 +113,27 @@ def valid(d, day):
     )
 
 
+def signature(d):
+    fields = (
+        "document_id",
+        "version",
+        "section",
+        "chunk_id",
+        "path",
+        "access",
+        "effective_from",
+        "effective_to",
+        "text",
+        "start_day",
+        "end_day",
+    )
+    content = json.dumps([d.get(k) for k in fields], ensure_ascii=False)
+    return hashlib.sha256(content.encode()).hexdigest()
+
+
 def trusted(d):
     key = f"{d['document_id']}:{d['version']}:{d['section']}"
-    return (
-        d["chunk_id"] == key and APPROVED.get(key) == hashlib.sha256(d["text"].encode()).hexdigest()
-    )
+    return d["chunk_id"] == key and APPROVED.get(key) == signature(d)
 
 
 def dense_search(query, as_of=DAY, db=None):

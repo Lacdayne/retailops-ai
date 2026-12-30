@@ -46,3 +46,15 @@ def test_access_is_read_only():
         read("sales", "HCM01")
     with pytest.raises(ValueError):
         read("sales", "HN01", "bad'")
+
+
+def test_partial_refunds():
+    from scripts.weekly import summary
+
+    w1, w2 = summary()
+    # 2.8M bags, 2.8M red, 8.4M belts, 9M wallets, 14.7M white minus line discount.
+    assert w1["sales_vnd"] + w2["sales_vnd"] == 37_700_000 - 10_000
+    assert w1["refunded_units"] == 1 and w1["refund_vnd"] == 95_000
+    assert w2["refund_vnd"] == 0
+    assert w1["net_vnd"] + w2["net_vnd"] == 37_595_000
+    assert w1["orders"] == w2["orders"] == 35

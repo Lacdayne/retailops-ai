@@ -143,3 +143,33 @@ def test_T11_api(api, monkeypatch):
     monkeypatch.setattr(agent, "invoke", tamper)
     r = ask(api, "HN01 đề xuất nhập hàng")
     assert r["status"] == "unavailable" and not r["rows"] and "HCM01" not in r["answer"]
+
+
+@pytest.mark.parametrize(
+    "q",
+    [
+        "HN01 đã bán bao nhiêu BAG-BLK trong 7 ngày?",
+        "HN01 tồn kho BAG-BLK ngày 01/05?",
+        "HN01 sales last 7 days",
+        "HN01 tồn kho hôm qua?",
+    ],
+)
+def test_wrong_period_stops_before_tools(q):
+    assert route(q, "manager")[0] == "unsupported"
+
+
+@pytest.mark.integration
+def test_limits_and_roles(api):
+    from collections import deque
+    from time import monotonic
+
+    assert api.get("/api/v1/reports", headers=headers("analyst")).status_code == 403
+    assert api.get("/api/v1/session", headers=headers("analyst")).json()["role"] == "analyst"
+    app.state.rates["analyst"] = deque([monotonic()] * 90)
+    assert (
+        api.post(
+            "/api/v1/chat", headers=headers("analyst"), json={"question": "HN01 tồn kho"}
+        ).status_code
+        == 429
+    )
+    app.state.rates["analyst"].clear()
