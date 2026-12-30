@@ -58,7 +58,7 @@ def capture():
     global stage
     page.locator(".detail").wait_for()
     page.evaluate("document.fonts.ready")
-    page.screenshot(path="docs/demo.png", clip={"x": 0, "y": 0, "width": 1440, "height": 910})
+    page.screenshot(path="docs/media/demo.png", clip={"x": 0, "y": 0, "width": 1440, "height": 910})
     assert page.locator("tbody tr").count() == 6
     assert "52 sp" in page.locator(".metrics").inner_text()
     snap(
@@ -190,7 +190,7 @@ def capture():
     assert "BAG-WHT" in page.locator(".rankItem").first.inner_text()
     page.locator(".rankItem").filter(has_text="BAG-BLK").get_by_role("button").click()
     assert "2.695.000" in page.locator(".finDetail").inner_text()
-    page.screenshot(path="docs/finance.png", clip={"x": 0, "y": 0, "width": 1440, "height": 910})
+    page.screenshot(path="docs/media/finance.png", clip={"x": 0, "y": 0, "width": 1440, "height": 910})
     snap(
         9,
         "Đối chiếu doanh thu hai tuần",
@@ -237,7 +237,7 @@ def capture():
     )
     select("loop3")
     assert "12 sản phẩm" in page.locator(".answer").inner_text()
-    page.screenshot(path="docs/agent.png", clip={"x": 0, "y": 0, "width": 1440, "height": 910})
+    page.screenshot(path="docs/media/agent.png", clip={"x": 0, "y": 0, "width": 1440, "height": 910})
     snap(
         9,
         "Cùng SKU, đổi ngưỡng lên 12",

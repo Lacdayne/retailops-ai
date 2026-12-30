@@ -57,7 +57,7 @@ const ready = html.replace(
 );
 await writeFile(file, ready);
 for (const file of ["portfolio.mp4", "approval.mp4"]) {
-  await copyFile("../docs/" + file, out + "/" + file);
+  await copyFile("../docs/media/" + file, out + "/" + file);
 }
 await writeFile(out + "/.nojekyll", "");
 console.log("Static demo verified", await readdir(out));
