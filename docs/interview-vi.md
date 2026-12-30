@@ -8,7 +8,7 @@ RetailOps AI hỗ trợ quản lý cửa hàng quyết định mặt hàng nào 
 
 Mở [nhật ký bốn lượt](../evaluations/loop-gemini.json). Mỗi vòng, Gemini chọn một thao tác đọc trong phạm vi cho phép. Backend kiểm tra, gọi MCP, quan sát và quyết định dừng hay lập kế hoạch tiếp. Số 12 trong điều kiện tồn kho khác với số 12 trong lượng nhập. Điều kiện quyết định có phân tích sâu hơn hay không, còn phép tính dùng số bán, tồn khả dụng và lô 4 chiếc.
 
-Bộ nhớ lưu thông tin cần thiết cho câu tiếp theo, không lưu nguyên cuộc trò chuyện trong SQLite. Khi thử cố ý bỏ một dòng tồn, agent chỉ đọc lại SKU thiếu. Đây là ca kiểm thử với bộ lập kế hoạch mô phỏng. Tích hợp Lark đã xác thực được bot. Chưa có biên nhận gửi tin thật.
+Bộ nhớ lưu thông tin cần thiết cho câu tiếp theo, không lưu nguyên cuộc trò chuyện trong SQLite. Khi thử cố ý bỏ một dòng tồn, agent chỉ đọc lại SKU thiếu. Đây là ca kiểm thử với bộ lập kế hoạch mô phỏng. Trong [kiểm thử Lark](../evaluations/lark-sandbox.json), bot gửi một báo cáo HN01 vào nhóm riêng. Lark trả về mã tin và người nhận đã xác nhận. Quyết định gửi do con người phê duyệt. Video minh họa quy trình dùng chế độ mô phỏng.
 
 ## Luyện theo từng phần
 
@@ -35,5 +35,6 @@ Bộ nhớ lưu thông tin cần thiết cho câu tiếp theo, không lưu nguy�
 
 - A retail assistant that combines completed sales, available stock and dated policy citations to identify seven-day stockout risks and estimate pack-rounded replenishment quantities on synthetic data.
 - A four-turn Gemini demonstration with scoped memory, conditional tool calls and a separately tested missing-row recovery path. The regression suite covers 47 deterministic scenarios.
+- Verified a single approval-gated Lark sandbox delivery using a synthetic six-SKU report, with a provider acknowledgment and recipient confirmation.
 
-Chỉ thêm vai trò và động từ chỉ phần việc cá nhân sau khi bạn tự xem lại mã và kiểm chứng. Codex hỗ trợ viết mã, tạo dữ liệu giả lập, chạy kiểm thử và dựng video. Hãy tự chạy lại ít nhất một truy vấn và một ca lỗi. Không ghi đã gửi Lark thật, đã đối chiếu BigQuery hay đã triển khai hệ thống sản xuất. Kiểm tra ngày học, lịch thực tập, yêu cầu trong tin tuyển dụng và quyền truy cập đường dẫn trước khi gửi CV.
+Chỉ thêm vai trò và động từ chỉ phần việc cá nhân sau khi bạn tự xem lại mã và kiểm chứng. Codex hỗ trợ viết mã, tạo dữ liệu giả lập, chạy kiểm thử và dựng video. Hãy tự chạy lại ít nhất một truy vấn và một ca lỗi. Chỉ mô tả Lark trong phạm vi một lần gửi thử. Không ghi đã đối chiếu BigQuery hoặc đã triển khai hệ thống sản xuất khi chưa có bằng chứng. Kiểm tra ngày học, lịch thực tập, yêu cầu trong tin tuyển dụng và quyền truy cập đường dẫn trước khi gửi CV.

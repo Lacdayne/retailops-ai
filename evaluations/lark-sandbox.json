@@ -1,0 +1,44 @@
+{
+  "revision": "c609685f1a9eb488cd2056fc1b47e9f71f881b21",
+  "environment": "Lark test company",
+  "planner": "deterministic-mock",
+  "store": "HN01",
+  "data": "synthetic",
+  "as_of": "2026-06-15T00:00:00+07:00",
+  "source": "SOP-INV-01:v1:3",
+  "sku_count": 6,
+  "tools": [
+    "get_sku_sales",
+    "get_product_inventory",
+    "search_internal_documents"
+  ],
+  "delivery": "LIVE",
+  "recipient_check_before_dispatch": {
+    "chat_type": "private",
+    "external": false,
+    "user_count": 1,
+    "bot_count": 1,
+    "owner_matched": true
+  },
+  "approved_text_sha256": "fa11c2eb6793d1b46a51a16cf60bbbd9077e9f0194905e0efb049e2d295d3df1",
+  "approved_text_matched": true,
+  "ledger_events": [
+    "draft",
+    "pending",
+    "approved",
+    "unknown",
+    "sent"
+  ],
+  "acknowledged_at": "2026-12-30T14:57:36+07:00",
+  "acknowledged_messages": 1,
+  "lark_code": 0,
+  "message_id_sha256": "d5e5843f91dae09b9221ee9792b881b34d532d755219d178cc1434098704a98f",
+  "status": "sent",
+  "read_receipt_checked": false,
+  "temporary_scopes_removed": true,
+  "remaining_scopes": [
+    "im:message:send_as_bot"
+  ],
+  "recipient_confirmed_delivery": true,
+  "confirmation_method": "Recipient confirmed receipt in the project conversation"
+}

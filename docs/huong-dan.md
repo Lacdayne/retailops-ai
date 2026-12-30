@@ -27,6 +27,8 @@ Sau khi khởi động Docker theo README, vào http://127.0.0.1:8410. Dùng b�
 4. Chọn **Từ chối** để kết thúc. Muốn thử nhánh còn lại, tạo lại một báo cáo mới từ lượt hỏi mới. Chọn **Phê duyệt** rồi **Gửi mô phỏng**. Mã bắt đầu bằng `mock_` chỉ là biên nhận cục bộ.
 5. Tải lại trang để xóa mã phiên trên trình duyệt. Dừng ứng dụng bằng `docker compose down` tại thư mục dự án.
 
+Trong [lần gửi thử qua API Lark](../evaluations/lark-sandbox.json), bot đã gửi đúng một báo cáo giả lập HN01 vào nhóm riêng có một người và một bot. Lark đã trả về mã tin nhắn. Người nhận đã xác nhận nhận được báo cáo. Ứng dụng không truy vấn trạng thái đã đọc.
+
 Chế độ mặc định không gửi Lark thật và không đặt mua hàng. Bot và quyền gửi dưới tên ứng dụng đã được bật trong công ty thử nghiệm. [Chế độ Lark thật](agent-v2.md#lark-integration) cần cấu hình riêng nhóm được phép nhận, phê duyệt báo cáo và xác nhận nội dung trước khi gửi. Dữ liệu sổ duyệt nằm trong volume SQLite của môi trường cục bộ.
 
 ## Trước khi gửi hồ sơ

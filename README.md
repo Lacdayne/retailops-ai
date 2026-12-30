@@ -10,7 +10,7 @@ Four variants need attention. The recommendation is **52 units in 13 packs**. Tw
 
 ![Vietnamese inventory dashboard showing the six flagged or unresolved variants and the BAG-BLK calculation](docs/demo.png)
 
-All data and policies are synthetic. No connection to HAPAS systems. This private portfolio runs locally. The standalone UI replays saved Gemini responses. The API uses a deterministic planner by default. [Report approval](docs/approval.mp4) defaults to MOCK. The optional Lark adapter requires a dedicated sandbox group, a reviewed draft and a separate live confirmation. The bot and tenant token were checked. Actual message delivery remains unverified. The app cannot create purchase orders. [Limits and measured outcomes](docs/evidence.md) · [Milestones](PROJECT_CHECKLIST.md)
+All data and policies are synthetic. No connection to HAPAS systems. This private portfolio runs locally. The standalone UI replays saved Gemini responses. The API uses a deterministic planner by default. [Report approval](docs/approval.mp4) defaults to MOCK. The optional Lark adapter requires a dedicated sandbox group, a reviewed draft and a separate live confirmation. Lark acknowledged [one approved sandbox report](evaluations/lark-sandbox.json) in a private test group. The recipient confirmed delivery. The app cannot create purchase orders. [Limits and measured outcomes](docs/evidence.md) · [Milestones](PROJECT_CHECKLIST.md)
 
 ## Run locally
 
