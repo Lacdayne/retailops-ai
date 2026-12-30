@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 
 out = Path("runtime/video").resolve()
 out.mkdir(parents=True, exist_ok=True)
-sections = {"demo": [], "approval": []}
+sections = {"demo": [], "approval": [], "agent": []}
 stage = "demo"
 
 
@@ -175,7 +175,7 @@ def capture():
     snap(
         7,
         "Giám sát lượt chạy",
-        "Thời gian phản hồi và tổng token được lấy từ 4 lượt đã ghi. Mẫu nhỏ này chỉ dùng để kiểm tra bản demo.",
+        "Thời gian phản hồi và tổng token được lấy từ các lượt đã ghi. Mẫu nhỏ này chỉ dùng để kiểm tra bản demo.",
     )
     page.locator(".history").nth(2).click()
     snap(
@@ -184,10 +184,91 @@ def capture():
         "Lượt đề xuất có mã truy vấn riêng và thời gian từng công cụ. Không có công cụ tạo đơn hay gửi tin trong luồng này.",
     )
     click("Đóng")
+    stage = "agent"
+    click("Hỏi đáp")
+    select("loop1")
+    snap(
+        8,
+        "Hội thoại có bộ nhớ",
+        "Bản ghi Gemini 3.1 Flash Lite trên dữ liệu giả lập. Quản lý hỏi về túi đen tại HN01. Hai lượt đọc xác nhận còn 11 sản phẩm.",
+        ".fact",
+    )
+    select("loop2")
+    assert "11" in page.locator(".answer").inner_text()
+    snap(
+        8,
+        "Không cần lặp lại mã hàng",
+        "Câu tiếp theo chỉ nói đến ngưỡng 10. Agent nhớ HN01 và BAG-BLK, rồi truy vấn lại tồn kho hiện tại.",
+        ".remember",
+    )
+    snap(
+        8,
+        "Dừng khi điều kiện không thỏa",
+        "11 sản phẩm vẫn cao hơn ngưỡng 10. Agent dừng ngay sau một lần đọc, không tra cứu thêm chính sách hay đề xuất nhập.",
+        ".timeline",
+    )
+    select("loop3")
+    assert "12 sản phẩm" in page.locator(".answer").inner_text()
+    page.screenshot(path="docs/agent.png", clip={"x": 0, "y": 0, "width": 1440, "height": 910})
+    snap(
+        9,
+        "Cùng SKU, đổi ngưỡng lên 12",
+        "Lần này 11 nhỏ hơn 12. Agent tiếp tục lấy số bán và quy định đóng lô. Mỗi bước dựa trên kết quả vừa đọc.",
+        ".timeline",
+    )
+    click("Mở bảng đề xuất")
+    snap(
+        8,
+        "Đối chiếu phép tính",
+        "Ngưỡng 12 chỉ quyết định có xem xét nhập hay không. Lượng đề xuất 12 túi được tính độc lập từ mức thiếu 11 và quy cách 4 túi một lô.",
+        ".sum",
+    )
+    click("Hỏi đáp")
+    select("loop4")
+    snap(
+        8,
+        "So sánh theo yêu cầu",
+        "Người quản lý chuyển sang so sánh hai mã hàng. Agent lấy ba nguồn và chỉ trình bày các mã đã chọn.",
+        ".bubble",
+    )
+    click("Mở bảng đề xuất")
+    assert page.locator("tbody tr").count() == 2
+    snap(
+        8,
+        "Thứ tự ưu tiên",
+        "Cùng cần nhập 12 chiếc, nhưng túi đỏ chỉ còn đủ 3 ngày. Túi đen còn đủ 5,5 ngày. Xem xét túi đỏ trước.",
+        ".table",
+    )
+    click("Hỏi đáp")
+    select("recovery")
+    assert "Thiếu dòng tồn kho" in page.locator(".timeline").inner_text()
+    snap(
+        9,
+        "Thử lỗi có kiểm soát · MOCK",
+        "Trong ca này, mã kiểm thử cố ý loại BAG-BLK khỏi kết quả đọc tồn kho. Bộ chọn công cụ được mô phỏng, dữ liệu đọc từ MCP.",
+        ".alert",
+    )
+    snap(
+        9,
+        "Tự sửa kế hoạch · MOCK",
+        "Agent phát hiện đúng mã thiếu, chỉ truy vấn lại mã đó và kiểm tra đủ tám SKU trước khi tính. Nếu vẫn thiếu, hệ thống dừng.",
+        ".timeline",
+    )
     stage = "approval"
     for approve in [False, True]:
         login("MANAGER")
         click("Hỏi đáp")
+        if not approve:
+            select("loop1")
+            select("loop2")
+            assert "Đã nhớ" in page.locator(".timeline").inner_text()
+            page.reload()
+            login("MANAGER")
+            click("Hỏi đáp")
+            select("loop3")
+            assert "12 sản phẩm" in page.locator(".answer").inner_text()
+            click("Xóa bộ nhớ")
+            page.get_by_text("Hội thoại mới", exact=True).wait_for()
         select("risk")
         click("Mở bảng đề xuất")
         if not approve:
@@ -197,7 +278,7 @@ def capture():
                 "Bản chạy cục bộ dùng bộ chọn công cụ mô phỏng và dữ liệu SQL thật từ bộ mẫu. Quản lý tạo bản nháp từ kết quả đã kiểm tra.",
             )
         click("Tạo bản nháp")
-        page.get_by_text("Trình duyệt", exact=True).first.wait_for()
+        page.get_by_text("Trình phê duyệt", exact=True).first.wait_for()
         if not approve:
             snap(
                 7,
@@ -205,7 +286,7 @@ def capture():
                 "Thông tin người nhận, số lượng, thời hạn và nguồn SOP được gắn với mã băm của báo cáo.",
                 ".approval",
             )
-        click("Trình duyệt")
+        click("Trình phê duyệt")
         page.get_by_text("Chờ duyệt", exact=True).first.wait_for()
         login("APPROVER")
         page.get_by_text("Phê duyệt", exact=True).first.wait_for()
@@ -260,6 +341,12 @@ with sync_playwright() as pw:
     page = browser.new_page(viewport={"width": 1440, "height": 1060})
     page.set_default_timeout(20000)
     page.goto("http://127.0.0.1:" + os.getenv("API_PORT", "8410"))
+    with page.expect_response("**/api/v1/session") as status:
+        login("MANAGER")
+    data = status.value.json()
+    if data["delivery"] != "MOCK" or data["mode"] != "mock":
+        raise RuntimeError("Walkthrough needs a local mock deployment")
+    page.reload()
     capture()
     browser.close()
 

@@ -225,3 +225,43 @@ def test_compare_and_recover(api, monkeypatch):
     assert any(step["event"] == "replan" for step in result["trace"]["steps"])
     assert ask(api, "So sánh BAG-BLK và BAG-WHT tại HCM01")["status"] == "denied"
     assert ask(api, "So sánh BAG-BLK và BAG-WHT tại HN01", "approver")["status"] == "denied"
+
+
+@pytest.mark.integration
+def test_retarget_missing_sku_once(api, monkeypatch):
+    from backend.app import agent
+
+    real = agent.invoke
+    calls = []
+
+    async def incomplete(session, call, trace):
+        rows = await real(session, call, trace)
+        if call.name == NAMES[1]:
+            calls.append(call.arguments.get("sku"))
+            if not calls[-1]:
+                return [r for r in rows if r["sku"] != "BAG-BLK"]
+        return rows
+
+    monkeypatch.setattr(agent, "invoke", incomplete)
+    reply = ask(api, "HN01 đề xuất nhập hàng")
+    assert calls == [None, "BAG-BLK"]
+    assert reply["status"] == "ok" and len(reply["rows"]) == 8
+    assert any(r["sku"] == "BAG-BLK" and r["suggested_qty"] == 12 for r in reply["rows"])
+    assert any(s.get("reason") == "missing_sku:BAG-BLK" for s in reply["trace"]["steps"])
+
+
+@pytest.mark.integration
+def test_never_patch_scope_violation(api, monkeypatch):
+    from backend.app import agent
+
+    real = agent.invoke
+
+    async def bad(session, call, trace):
+        rows = await real(session, call, trace)
+        rows[0]["store_id"] = "HCM01"
+        return rows[:-1]
+
+    monkeypatch.setattr(agent, "invoke", bad)
+    reply = ask(api, "HN01 đề xuất nhập hàng")
+    assert reply["status"] == "unavailable" and not reply["rows"]
+    assert len(reply["trace"]["executed"]) == 1

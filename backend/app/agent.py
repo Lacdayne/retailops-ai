@@ -34,6 +34,7 @@ class AgentState(TypedDict, total=False):
     corrections: int
     feedback: str
     observations: list[dict]
+    repair: dict
 
 
 def bilingual(text, vi, en):
@@ -286,7 +287,7 @@ def graph(session, tools, role, mode):
             c.name not in allowed
             or c.arguments.get("store_id", STORE) != STORE
             or c.arguments.keys() - allowed[c.name].arguments.keys() - {"sku"}
-            or c.arguments.get("sku") not in (None, "", s["sku"])
+            or c.arguments.get("sku") not in (None, "", allowed[c.name].arguments.get("sku"))
             for c in calls
         ):
             raise PermissionError("forbidden_proposal")
@@ -314,12 +315,28 @@ def graph(session, tools, role, mode):
             if s["corrections"]:
                 raise
             return dict(**correction(s, "read_timeout:" + c.name), remaining=s["remaining"] - 1)
+        missing = strategy.recoverable_gap(s, c.name, rows)
+        if missing:
+            trace["steps"].append(
+                {"event": "gap", "tool": c.name, "rows": len(rows), "sku": missing}
+            )
+            return dict(
+                **correction(s, "missing_sku:" + missing),
+                remaining=s["remaining"] - 1,
+                repair={"tool": c.name, "sku": missing, "partial": rows},
+            )
+        if s.get("repair"):
+            # Never patch a duplicate, stale or cross-store response. Revalidate the full result.
+            if len(rows) != 1 or rows[0]["sku"] != s["repair"]["sku"]:
+                raise ValueError("repair_mismatch")
+            rows = s["repair"]["partial"] + rows
         rows = strategy.check_rows(s, c.name, rows)
         evidence = {**s["evidence"], c.name: rows}
         observation = strategy.observation(c.name, rows)
         trace["steps"].append({"event": "observe", "tool": c.name, "rows": len(rows)})
         return dict(
             evidence=evidence,
+            repair={},
             observations=[*s["observations"], observation],
             remaining=s["remaining"] - 1,
             feedback="",

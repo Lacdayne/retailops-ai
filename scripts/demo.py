@@ -19,6 +19,8 @@ def run(port):
         mode = client.get("/ready").raise_for_status().json()["mode"]
         observations = []
         for case in json.loads(Path("data/benchmark/demo.json").read_text()):
+            if mode == "gemini" and case["id"] == "risk":
+                time.sleep(61)
             body = (
                 client.post("/api/v1/chat", json={"question": case["question"]})
                 .raise_for_status()
@@ -61,7 +63,7 @@ def run(port):
             ["git", "rev-parse", "HEAD"], capture_output=True, text=True, check=True
         ).stdout.strip()
         result = {"version": revision, "mode": mode, "cases": observations}
-        path = Path("evaluations") / f"demo-{mode}.json"
+        path = Path("evaluations") / f"v2-demo-{mode}.json"
         path.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n")
         if not all(item["pass"] for item in observations):
             raise SystemExit(1)

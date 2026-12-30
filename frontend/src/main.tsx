@@ -34,6 +34,7 @@ import {
   CheckCheck,
 } from "lucide-react";
 import archive from "../../evaluations/demo-gemini.json";
+import repair from "../../evaluations/recovery.json";
 import loop from "../../evaluations/loop-gemini.json";
 import missing from "../../evaluations/missing.json";
 import "@fontsource-variable/inter";
@@ -67,6 +68,7 @@ type Evidence = {
 };
 type Step = {
   event: string;
+  sku?: string;
   selected?: string;
   reason?: string;
   ms?: number;
@@ -136,6 +138,7 @@ type Report = {
   events: { actor: string; state: string }[];
 };
 const turns = loop.cases.filter((c) => c.passed) as unknown as Item[];
+const recovery = repair as unknown as Item;
 const samples = [...archive.cases, missing, ...turns] as unknown as Item[];
 function reportStatus(r: Report, state: string) {
   return state === "sent" && r.mode === "LIVE"
@@ -410,24 +413,30 @@ function Timeline({ trace }: { trace: Trace }) {
       {steps.map((s, i) => {
         const action = s.selected ? toolText[s.selected] : "";
         const msg =
-          s.event === "condition"
-            ? s.met
-              ? "Tiếp tục tính lượng nhập"
-              : "Dừng theo điều kiện"
-            : s.event === "replan"
-              ? "Lập lại kế hoạch"
-              : action || "Kiểm tra đề xuất";
+          s.event === "gap"
+            ? "Thiếu dòng tồn kho"
+            : s.event === "condition"
+              ? s.met
+                ? "Tiếp tục tính lượng nhập"
+                : "Dừng theo điều kiện"
+              : s.event === "replan"
+                ? "Lập lại kế hoạch"
+                : action || "Kiểm tra đề xuất";
         const note =
-          s.event === "condition"
-            ? format(s.available) +
-              (s.met ? " < " : " ≥ ") +
-              format(s.below) +
-              " sp"
-            : s.event === "replan"
-              ? s.reason === "invalid_arguments"
-                ? "Sửa tham số"
-                : "Thử lại truy vấn đọc"
-              : format(s.ms) + " ms lập kế hoạch";
+          s.event === "gap"
+            ? s.sku
+            : s.reason?.startsWith("missing_sku:")
+              ? "Chỉ đọc lại mã bị thiếu"
+              : s.event === "condition"
+                ? format(s.available) +
+                  (s.met ? " < " : " ≥ ") +
+                  format(s.below) +
+                  " sp"
+                : s.event === "replan"
+                  ? s.reason === "invalid_arguments"
+                    ? "Sửa tham số"
+                    : "Thử lại truy vấn đọc"
+                  : format(s.ms) + " ms lập kế hoạch";
         return (
           <div className="stage" key={i}>
             <span>{i + 1}</span>
@@ -504,7 +513,7 @@ async function request(token: string, path: string, body?: unknown) {
 }
 const demo = samples[2].actual;
 function App() {
-  const [page, setPage] = useState(0),
+  const [page, setPage] = useState(location.hash === "#agent" ? 1 : 0),
     [token, setToken] = useState(""),
     [session, setSession] = useState<Metrics>();
   const [thread, setThread] = useState<string | null>(null);
@@ -680,7 +689,9 @@ function App() {
     window.addEventListener("keydown", esc);
     return () => window.removeEventListener("keydown", esc);
   }, []);
-  const live = !samples.some((s) => s.actual.request_id === report.request_id);
+  const live = ![...samples, recovery].some(
+    (s) => s.actual.request_id === report.request_id,
+  );
   const playback =
     page === 0
       ? !live
@@ -688,6 +699,9 @@ function App() {
         ? samples.some((s) => s.actual.request_id === item.actual.request_id)
         : !token;
   const result = item.actual;
+  const recoveryView =
+    (page === 1 && item.id === recovery.id) ||
+    (page === 0 && report.request_id === recovery.actual.request_id);
   const records = samples.map((s) => s.actual.trace);
   const times = records.map((t) => t.ms).sort((a, b) => a - b);
   const tools = records.flatMap((t) => t.executed);
@@ -777,7 +791,12 @@ function App() {
               <KeyRound />
             </button>
             <span className="mode">
-              <span /> {playback ? "Bản ghi Gemini" : "API · " + session?.mode}
+              <span />{" "}
+              {recoveryView
+                ? "Lỗi mô phỏng"
+                : playback
+                  ? "Bản ghi Gemini"
+                  : "API · " + session?.mode}
             </span>
             <span>
               <CalendarDays />
@@ -955,7 +974,9 @@ function App() {
                       <ShieldCheck />
                       {live
                         ? "API · " + report.trace.mode
-                        : "Gemini · Bản ghi"}{" "}
+                        : recoveryView
+                          ? "MOCK · Bản ghi"
+                          : "Gemini · Bản ghi"}{" "}
                       · Chỉ đọc
                     </span>
                     {live &&
@@ -1010,6 +1031,20 @@ function App() {
                     <ChevronRight />
                   </button>
                 ))}
+                {!token && (
+                  <button
+                    data-case="recovery"
+                    className={item.id === recovery.id ? "selected" : ""}
+                    onClick={() => {
+                      setItem(recovery);
+                      setError("");
+                    }}
+                  >
+                    <RefreshCw />
+                    Tự sửa lỗi · MOCK
+                    <ChevronRight />
+                  </button>
+                )}
                 <h4>Tra cứu độc lập</h4>
                 {samples.slice(0, 4).map((s, i) => (
                   <button
@@ -1055,6 +1090,13 @@ function App() {
                         <Trash2 /> Xóa bộ nhớ
                       </button>
                     )}
+                  </div>
+                )}
+                {recoveryView && (
+                  <div className="alert">
+                    Kiểm thử mô phỏng · Cố ý bỏ một dòng BAG-BLK sau lần đọc tồn
+                    kho đầu tiên. Agent phải tự phát hiện và truy vấn riêng mã
+                    này.
                   </div>
                 )}
                 <div className="bubble">{item.question}</div>
@@ -1112,7 +1154,7 @@ function App() {
                     </p>
                     <button className="link" onClick={() => showTrace(result)}>
                       <Activity />
-                      {result.trace.executed.length} công cụ MCP · Xem nhật ký{" "}
+                      {result.trace.executed.length} lượt gọi MCP · Xem nhật ký{" "}
                       <ChevronRight />
                     </button>
                   </>
@@ -1139,9 +1181,8 @@ function App() {
                   </form>
                 ) : (
                   <div className="note">
-                    Bản ghi Gemini dùng dữ liệu giả lập. Chọn lần lượt các câu
-                    trong “Hội thoại nhiều lượt” để xem agent nhớ mã hàng và đổi
-                    kế hoạch.
+                    Dữ liệu giả lập. Chọn lần lượt các câu trong “Hội thoại
+                    nhiều lượt” để xem agent nhớ mã hàng và đổi kế hoạch.
                   </div>
                 )}
               </section>
@@ -1182,7 +1223,8 @@ function App() {
                   <article className="approval" key={r.id}>
                     <div className="line">
                       <b>
-                        {r.mode} · {r.payload.destination}
+                        {r.mode === "LIVE" ? "Lark LIVE · " : ""}
+                        {r.payload.destination}
                       </b>
                       <span className="code">{reportStatus(r, r.state)}</span>
                     </div>
@@ -1212,7 +1254,7 @@ function App() {
                     </p>
                     <div className="actions">
                       {(session?.role === "manager" && r.state === "draft"
-                        ? [["submit", "Trình duyệt"]]
+                        ? [["submit", "Trình phê duyệt"]]
                         : session?.role === "approver" && r.state === "pending"
                           ? [
                               ["reject", "Từ chối"],

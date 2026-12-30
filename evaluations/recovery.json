@@ -1,0 +1,301 @@
+{
+  "id": "recovery",
+  "question": "HN01 có những SKU nào có nguy cơ hết hàng? Đề xuất nhập hàng.",
+  "actual": {
+    "turn": 1,
+    "status": "ok",
+    "request_id": "bef7a74cbae24df38fb673f97f9d9406",
+    "as_of": "2026-06-15T00:00:00+07:00",
+    "intent": "risk",
+    "answer": "HN01 có 4 SKU có nguy cơ hết hàng trong 7 ngày và 2 SKU cần kiểm tra. Chỉ xem trước, chưa tạo đơn hay gửi báo cáo.",
+    "rows": [
+      {
+        "store_id": "HN01",
+        "sku": "BAG-WHT",
+        "as_of": "2026-06-15T00:00:00+07:00",
+        "sold_units": 21,
+        "on_hand": 0,
+        "reserved": 0,
+        "status": "ok",
+        "available": 0,
+        "daily_rate": 1.5,
+        "days_cover": 0.0,
+        "at_risk": true,
+        "urgent": true,
+        "target_units": 17,
+        "shortfall": 17,
+        "packs": 5,
+        "suggested_qty": 20,
+        "reason": "out_of_stock",
+        "source": "SOP-INV-01:v1:3"
+      },
+      {
+        "store_id": "HN01",
+        "sku": "BAG-RED",
+        "as_of": "2026-06-15T00:00:00+07:00",
+        "sold_units": 14,
+        "on_hand": 4,
+        "reserved": 1,
+        "status": "ok",
+        "available": 3,
+        "daily_rate": 1.0,
+        "days_cover": 3.0,
+        "at_risk": true,
+        "urgent": false,
+        "target_units": 12,
+        "shortfall": 9,
+        "packs": 3,
+        "suggested_qty": 12,
+        "reason": "seven_day_risk",
+        "source": "SOP-INV-01:v1:3"
+      },
+      {
+        "store_id": "HN01",
+        "sku": "WAL-GRN",
+        "as_of": "2026-06-15T00:00:00+07:00",
+        "sold_units": 15,
+        "on_hand": 6,
+        "reserved": 1,
+        "status": "ok",
+        "available": 5,
+        "daily_rate": 1.0714,
+        "days_cover": 4.667,
+        "at_risk": true,
+        "urgent": false,
+        "target_units": 13,
+        "shortfall": 8,
+        "packs": 2,
+        "suggested_qty": 8,
+        "reason": "seven_day_risk",
+        "source": "SOP-INV-01:v1:3"
+      },
+      {
+        "store_id": "HN01",
+        "sku": "BAG-BLK",
+        "as_of": "2026-06-15T00:00:00+07:00",
+        "sold_units": 28,
+        "on_hand": 14,
+        "reserved": 3,
+        "status": "ok",
+        "available": 11,
+        "daily_rate": 2.0,
+        "days_cover": 5.5,
+        "at_risk": true,
+        "urgent": false,
+        "target_units": 22,
+        "shortfall": 11,
+        "packs": 3,
+        "suggested_qty": 12,
+        "reason": "seven_day_risk",
+        "source": "SOP-INV-01:v1:3"
+      },
+      {
+        "store_id": "HN01",
+        "sku": "HAT-GRY",
+        "as_of": "2026-06-15T00:00:00+07:00",
+        "sold_units": null,
+        "on_hand": 10,
+        "reserved": 0,
+        "status": "needs_review",
+        "available": null,
+        "days_cover": null,
+        "at_risk": null,
+        "target_units": null,
+        "suggested_qty": null,
+        "urgent": false,
+        "reason": "new_listing",
+        "source": "SOP-INV-01:v1:3"
+      },
+      {
+        "store_id": "HN01",
+        "sku": "SCARF-PNK",
+        "as_of": "2026-06-15T00:00:00+07:00",
+        "sold_units": 0,
+        "on_hand": 0,
+        "reserved": 0,
+        "status": "needs_review",
+        "available": 0,
+        "days_cover": null,
+        "at_risk": null,
+        "target_units": null,
+        "suggested_qty": null,
+        "urgent": false,
+        "reason": "possible_stockout",
+        "source": "SOP-INV-01:v1:3"
+      }
+    ],
+    "sources": [
+      {
+        "chunk_id": "SOP-INV-01:v1:3",
+        "document_id": "SOP-INV-01",
+        "section": "3",
+        "version": "v1",
+        "text": "## 3. Nhập hàng theo lô\nTính tốc độ bán trong 14 ngày đầy đủ. Cảnh báo khi hàng khả dụng còn đủ tối đa 7 ngày. Thời gian chờ 3 ngày, kỳ xem xét 7 ngày và dự phòng 2 sản phẩm. Làm tròn mục tiêu lên trước khi trừ tồn khả dụng. Làm tròn phần thiếu lên theo lô 4 sản phẩm. Không tự đặt hàng.",
+        "path": "data/documents/replenish.md",
+        "effective_from": "2026-06-01",
+        "effective_to": null
+      }
+    ],
+    "trace": {
+      "steps": [
+        {
+          "event": "goal",
+          "intent": "risk",
+          "pair": [],
+          "threshold": null
+        },
+        {
+          "event": "plan",
+          "round": 1,
+          "choices": [
+            "get_sku_sales",
+            "get_product_inventory",
+            "search_internal_documents"
+          ],
+          "selected": "get_sku_sales",
+          "ms": 0.0
+        },
+        {
+          "event": "observe",
+          "tool": "get_sku_sales",
+          "rows": 8
+        },
+        {
+          "event": "plan",
+          "round": 2,
+          "choices": [
+            "get_product_inventory",
+            "search_internal_documents"
+          ],
+          "selected": "get_product_inventory",
+          "ms": 0.0
+        },
+        {
+          "event": "gap",
+          "tool": "get_product_inventory",
+          "rows": 7,
+          "sku": "BAG-BLK"
+        },
+        {
+          "event": "replan",
+          "reason": "missing_sku:BAG-BLK"
+        },
+        {
+          "event": "plan",
+          "round": 3,
+          "choices": [
+            "get_product_inventory"
+          ],
+          "selected": "get_product_inventory",
+          "ms": 0.0
+        },
+        {
+          "event": "observe",
+          "tool": "get_product_inventory",
+          "rows": 8
+        },
+        {
+          "event": "plan",
+          "round": 4,
+          "choices": [
+            "search_internal_documents"
+          ],
+          "selected": "search_internal_documents",
+          "ms": 0.0
+        },
+        {
+          "event": "observe",
+          "tool": "search_internal_documents",
+          "rows": 3
+        }
+      ],
+      "memory_used": [],
+      "turn": 1,
+      "mode": "mock",
+      "model": "deterministic-mock",
+      "proposed": [
+        {
+          "name": "get_sku_sales",
+          "arguments": {
+            "store_id": "HN01",
+            "start_date": "2026-06-01",
+            "end_date": "2026-06-15"
+          }
+        },
+        {
+          "name": "get_product_inventory",
+          "arguments": {
+            "store_id": "HN01",
+            "as_of": "2026-06-15T00:00:00+07:00"
+          }
+        },
+        {
+          "name": "get_product_inventory",
+          "arguments": {
+            "store_id": "HN01",
+            "sku": "BAG-BLK",
+            "as_of": "2026-06-15T00:00:00+07:00"
+          }
+        },
+        {
+          "name": "search_internal_documents",
+          "arguments": {
+            "as_of": "2026-06-15T00:00:00+07:00"
+          }
+        }
+      ],
+      "executed": [
+        {
+          "name": "get_sku_sales",
+          "arguments": {
+            "store_id": "HN01",
+            "start_date": "2026-06-01",
+            "end_date": "2026-06-15"
+          },
+          "status": "ok",
+          "source": "postgres.sales",
+          "ms": 53.8
+        },
+        {
+          "name": "get_product_inventory",
+          "arguments": {
+            "store_id": "HN01",
+            "as_of": "2026-06-15T00:00:00+07:00"
+          },
+          "status": "ok",
+          "source": "postgres.inventory",
+          "ms": 27.3
+        },
+        {
+          "name": "get_product_inventory",
+          "arguments": {
+            "store_id": "HN01",
+            "sku": "BAG-BLK",
+            "as_of": "2026-06-15T00:00:00+07:00"
+          },
+          "status": "ok",
+          "source": "postgres.inventory",
+          "ms": 23.3
+        },
+        {
+          "name": "search_internal_documents",
+          "arguments": {
+            "as_of": "2026-06-15T00:00:00+07:00"
+          },
+          "status": "ok",
+          "source": "qdrant",
+          "ms": 4430.3
+        }
+      ],
+      "tokens_in": null,
+      "tokens_out": null,
+      "cost_estimate": "N/A",
+      "ms": 4569.3,
+      "sources": [
+        "SOP-INV-01:v1:3"
+      ],
+      "status": "ok"
+    }
+  },
+  "scenario": "MOCK planner with one omitted stock row after the initial MCP call"
+}

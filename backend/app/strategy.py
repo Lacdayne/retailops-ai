@@ -7,7 +7,7 @@ from fractions import Fraction
 from . import planner
 from .rules import report
 from .settings import AS_OF, SKUS, STORE
-from .tools import DOCS, SALES, STOCK
+from .tools import DOCS, SALES, STOCK, expected
 
 
 def goal(text, role):
@@ -38,11 +38,26 @@ def goal(text, role):
 
 
 def remaining(s):
+    if s.get("repair"):
+        return expected([s["repair"]["tool"]], s["repair"]["sku"])
     tasks = planner.planned(s["intent"], s["sku"], s["text"])
     # For an explicit condition, test the predicate before accessing more sources.
     if s.get("threshold") is not None and STOCK not in s["evidence"]:
         return [c for c in tasks if c.name == STOCK]
     return [c for c in tasks if c.name not in s["evidence"]]
+
+
+def recoverable_gap(s, name, rows):
+    if name not in (SALES, STOCK) or s["sku"] or s.get("repair") or s["corrections"]:
+        return None
+    codes = {r["sku"] for r in rows}
+    if (
+        len(rows) == len(codes) == len(SKUS) - 1
+        and codes < set(SKUS)
+        and all(r["store_id"] == STORE for r in rows)
+    ):
+        return (set(SKUS) - codes).pop()
+    return None
 
 
 def check_rows(s, name, rows):

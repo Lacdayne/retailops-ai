@@ -54,7 +54,7 @@ def route(text, role):
     sku = next(iter(codes), None)
     risk = bool(
         re.search(
-            r"nguy cơ|sắp hết|đề xuất|nên nhập|cần nhập|bổ sung|đặt thêm|shortage|risk|stockout|replenish|how many .*order|reorder",
+            r"nguy cơ|sắp hết|đề xuất|nên nhập|cần nhập|nhập bao nhiêu|bổ sung|đặt thêm|shortage|risk|stockout|replenish|how many .*order|reorder",
             q,
         )
     )

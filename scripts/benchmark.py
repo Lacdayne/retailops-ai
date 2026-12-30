@@ -132,7 +132,7 @@ def run(dev):
         "milliseconds": {k: timing(v) for k, v in times.items()},
     }
     print(json.dumps(report))
-    Path("evaluations", "baseline.json" if dev else "benchmark.json").write_text(
+    Path("evaluations", "v2-dev.json" if dev else "v2-benchmark.json").write_text(
         json.dumps({**report, "cases": cases}, ensure_ascii=False, indent=2) + "\n"
     )
     if report["failed"]:
