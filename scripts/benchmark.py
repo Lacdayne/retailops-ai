@@ -78,7 +78,8 @@ def run_case(c, api):
             "trace": t,
         }
         checks = {k: obs[k] == fields[k] for k in ("status", "tools", "sources")}
-        checks["answer"] = fields["phrase"] in reply["answer"]
+        if fields["phrase"]:
+            checks["phrase"] = fields["phrase"] in reply["answer"]
         if match:
             checks["row"] = all(k in row and row[k] == v for k, v in match.items())
         if fields["status"] != "ok":
