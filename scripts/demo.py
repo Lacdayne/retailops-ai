@@ -13,7 +13,7 @@ def run(port):
     with httpx.Client(
         base_url=f"http://127.0.0.1:{port}",
         headers={"Authorization": "Bearer " + os.environ["MANAGER_TOKEN"]},
-        timeout=125,
+        timeout=165,
         trust_env=False,
     ) as client:
         mode = client.get("/ready").raise_for_status().json()["mode"]

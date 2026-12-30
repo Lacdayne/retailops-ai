@@ -125,9 +125,16 @@ async def propose(text, tools, meta):
         "systemInstruction": {"parts": [{"text": INSTRUCTIONS}]},
         "tools": [{"functionDeclarations": declarations(tools)}],
         "toolConfig": {"functionCallingConfig": {"mode": "ANY"}},
-        "generationConfig": {"maxOutputTokens": 1800},
+        "generationConfig": {
+            "maxOutputTokens": 1800,
+            **(
+                {"thinkingConfig": {"thinkingLevel": "minimal"}}
+                if model == "gemini-3.1-flash-lite"
+                else {}
+            ),
+        },
     }
-    async with httpx.AsyncClient(timeout=75, follow_redirects=False) as client:
+    async with httpx.AsyncClient(timeout=110, follow_redirects=False) as client:
         resp = await client.post(
             f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
             headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"]},
