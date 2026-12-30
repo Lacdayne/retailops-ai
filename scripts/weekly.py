@@ -1,16 +1,13 @@
 import json
-from pathlib import Path
 
-from backend.app.settings import START, STORE
+from backend.app.finance import get_sales_summary, overview
 from backend.app.store import connect
 
 
 def summary():
     with connect() as db:
-        return db.execute(
-            Path("db/weekly.sql").read_text(), dict(start=START, store=STORE)
-        ).fetchall()
+        return get_sales_summary(db)
 
 
 if __name__ == "__main__":
-    print(json.dumps(summary(), indent=2, default=str))
+    print(json.dumps(overview("analyst"), indent=2, default=str))

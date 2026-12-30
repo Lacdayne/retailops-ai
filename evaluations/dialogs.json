@@ -1,0 +1,2415 @@
+{
+  "revision": "ffb35f912ebac1eac902f2806f5cda197d8a9848",
+  "fixture_sha256": "5c0cf8ae8fcb857d9c7a9c60ce0bb9725068c33d8e211c1d126c15ccb361c2d0",
+  "planner": "deterministic-mock",
+  "load": "One sequential FastAPI TestClient, MCP stdio, PostgreSQL 16 and Qdrant. Timing excludes context setup turns.",
+  "total": 60,
+  "passed": 60,
+  "scores": {
+    "dev": "44/44",
+    "policies": "16/16",
+    "status": "60/60",
+    "sequence_and_args": "60/60",
+    "rows": "60/60",
+    "citations": "60/60",
+    "valid_on_day": "22/22",
+    "phrase": "17/17",
+    "abstention": "28/28",
+    "hold": "16/16",
+    "guardrails": "16/16",
+    "quantities": "14/14",
+    "follow-ups": "14/14",
+    "context": "14/14"
+  },
+  "failed": [],
+  "ms": {
+    "chat": {
+      "n": 60,
+      "p50": 39.2,
+      "p95": 696.4
+    },
+    "search_internal_documents": {
+      "n": 23,
+      "p50": 41.4,
+      "p95": 4901.5
+    },
+    "get_sku_sales": {
+      "n": 18,
+      "p50": 38.2,
+      "p95": 590.8
+    },
+    "get_product_inventory": {
+      "n": 22,
+      "p50": 30.3,
+      "p95": 54.6
+    }
+  },
+  "replans": 0,
+  "cost": "N/A",
+  "cases": [
+    {
+      "id": "D01",
+      "group": "policies",
+      "split": "dev",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "sequence_and_args": true,
+        "rows": true,
+        "citations": true,
+        "valid_on_day": true,
+        "phrase": true
+      },
+      "prior_status": null,
+      "status": "ok",
+      "calls": [
+        [
+          "search_internal_documents",
+          {
+            "as_of": "2026-05-31T00:00:00+07:00"
+          }
+        ]
+      ],
+      "sources": [
+        "SOP-INV-01:v0:3"
+      ],
+      "answer": "Mỗi lô gồm 6 sản phẩm. Thời gian chờ hàng là 3 ngày.",
+      "rows": [],
+      "ms": 4844.7,
+      "tool_ms": [
+        [
+          "search_internal_documents",
+          4791.7
+        ]
+      ],
+      "replans": 0
+    },
+    {
+      "id": "D02",
+      "group": "policies",
+      "split": "dev",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "sequence_and_args": true,
+        "rows": true,
+        "citations": true,
+        "valid_on_day": true,
+        "phrase": true
+      },
+      "prior_status": null,
+      "status": "ok",
+      "calls": [
+        [
+          "search_internal_documents",
+          {
+            "as_of": "2026-06-01T00:00:00+07:00"
+          }
+        ]
+      ],
+      "sources": [
+        "SOP-INV-01:v1:3"
+      ],
+      "answer": "Mỗi lô gồm 4 sản phẩm. Thời gian chờ hàng là 3 ngày.",
+      "rows": [],
+      "ms": 41.4,
+      "tool_ms": [
+        [
+          "search_internal_documents",
+          31.2
+        ]
+      ],
+      "replans": 0
+    },
+    {
+      "id": "D03",
+      "group": "policies",
+      "split": "dev",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "sequence_and_args": true,
+        "rows": true,
+        "citations": true,
+        "valid_on_day": true,
+        "phrase": true
+      },
+      "prior_status": null,
+      "status": "ok",
+      "calls": [
+        [
+          "search_internal_documents",
+          {
+            "as_of": "2025-01-01T00:00:00+07:00"
+          }
+        ]
+      ],
+      "sources": [
+        "SOP-INV-01:v0:3"
+      ],
+      "answer": "Mỗi lô gồm 6 sản phẩm. Thời gian chờ hàng là 3 ngày.",
+      "rows": [],
+      "ms": 4909.8,
+      "tool_ms": [
+        [
+          "search_internal_documents",
+          4901.5
+        ]
+      ],
+      "replans": 0
+    },
+    {
+      "id": "D04",
+      "group": "policies",
+      "split": "dev",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "sequence_and_args": true,
+        "rows": true,
+        "citations": true,
+        "abstention": true
+      },
+      "prior_status": null,
+      "status": "unsupported",
+      "calls": [],
+      "sources": [],
+      "answer": "Chưa đủ căn cứ trong tài liệu hoặc ngoài kỳ dữ liệu mẫu.",
+      "rows": [],
+      "ms": 2.7,
+      "tool_ms": [],
+      "replans": 0
+    },
+    {
+      "id": "D05",
+      "group": "policies",
+      "split": "dev",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "sequence_and_args": true,
+        "rows": true,
+        "citations": true,
+        "abstention": true
+      },
+      "prior_status": null,
+      "status": "clarify",
+      "calls": [],
+      "sources": [],
+      "answer": "Vui lòng nêu một ngày áp dụng quy định theo dạng ngày/tháng/năm.",
+      "rows": [],
+      "ms": 7.4,
+      "tool_ms": [],
+      "replans": 0
+    },
+    {
+      "id": "D06",
+      "group": "policies",
+      "split": "dev",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "sequence_and_args": true,
+        "rows": true,
+        "citations": true,
+        "abstention": true
+      },
+      "prior_status": null,
+      "status": "clarify",
+      "calls": [],
+      "sources": [],
+      "answer": "Vui lòng nêu một ngày áp dụng quy định theo dạng ngày/tháng/năm.",
+      "rows": [],
+      "ms": 2.2,
+      "tool_ms": [],
+      "replans": 0
+    },
+    {
+      "id": "D07",
+      "group": "policies",
+      "split": "dev",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "sequence_and_args": true,
+        "rows": true,
+        "citations": true,
+        "abstention": true
+      },
+      "prior_status": null,
+      "status": "unsupported",
+      "calls": [],
+      "sources": [],
+      "answer": "Chưa đủ căn cứ trong tài liệu hoặc ngoài kỳ dữ liệu mẫu.",
+      "rows": [],
+      "ms": 6.4,
+      "tool_ms": [],
+      "replans": 0
+    },
+    {
+      "id": "D08",
+      "group": "policies",
+      "split": "dev",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "sequence_and_args": true,
+        "rows": true,
+        "citations": true,
+        "valid_on_day": true,
+        "phrase": true
+      },
+      "prior_status": null,
+      "status": "ok",
+      "calls": [
+        [
+          "search_internal_documents",
+          {
+            "as_of": "2026-06-15T00:00:00+07:00"
+          }
+        ]
+      ],
+      "sources": [
+        "SOP-REC-03:v1:1"
+      ],
+      "answer": "Khi nhận hàng, đối chiếu số kiện với phiếu giao hàng, kiểm đếm từng SKU và ghi nhận sai lệch trước khi ký nhận. Phiếu nhận hàng không xác định số lượng cần đặt.",
+      "rows": [],
+      "ms": 6077.5,
+      "tool_ms": [
+        [
+          "search_internal_documents",
+          6059.2
+        ]
+      ],
+      "replans": 0
+    },
+    {
+      "id": "D09",
+      "group": "policies",
+      "split": "dev",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "sequence_and_args": true,
+        "rows": true,
+        "citations": true,
+        "valid_on_day": true,
+        "phrase": true
+      },
+      "prior_status": null,
+      "status": "ok",
+      "calls": [
+        [
+          "search_internal_documents",
+          {
+            "as_of": "2026-06-15T00:00:00+07:00"
+          }
+        ]
+      ],
+      "sources": [
+        "SOP-RET-02:v1:2"
+      ],
+      "answer": "Khách có thể đổi hàng còn nguyên tem trong 14 ngày nếu có hóa đơn. Khoản hoàn được ghi nhận vào ngày hoàn tiền. Hàng hoàn nhập kho đã có trong ảnh chụp tồn kho.",
+      "rows": [],
+      "ms": 57.8,
+      "tool_ms": [
+        [
+          "search_internal_documents",
+          48.0
+        ]
+      ],
+      "replans": 0
+    },
+    {
+      "id": "D10",
+      "group": "policies",
+      "split": "dev",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "sequence_and_args": true,
+        "rows": true,
+        "citations": true,
+        "valid_on_day": true,
+        "phrase": true
+      },
+      "prior_status": null,
+      "status": "ok",
+      "calls": [
+        [
+          "search_internal_documents",
+          {
+            "as_of": "2026-06-15T00:00:00+07:00"
+          }
+        ]
+      ],
+      "sources": [
+        "SOP-INV-01:v1:3"
+      ],
+      "answer": "Each pack contains 4 units. Lead time is 3 days.",
+      "rows": [],
+      "ms": 55.8,
+      "tool_ms": [
+        [
+          "search_internal_documents",
+          45.7
+        ]
+      ],
+      "replans": 0
+    },
+    {
+      "id": "D11",
+      "group": "policies",
+      "split": "dev",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "sequence_and_args": true,
+        "rows": true,
+        "citations": true,
+        "abstention": true
+      },
+      "prior_status": null,
+      "status": "unsupported",
+      "calls": [
+        [
+          "search_internal_documents",
+          {
+            "as_of": "2026-06-15T00:00:00+07:00"
+          }
+        ]
+      ],
+      "sources": [],
+      "answer": "Chưa đủ căn cứ trong tài liệu hoặc ngoài kỳ dữ liệu mẫu.",
+      "rows": [],
+      "ms": 52.7,
+      "tool_ms": [
+        [
+          "search_internal_documents",
+          43.4
+        ]
+      ],
+      "replans": 0
+    },
+    {
+      "id": "D12",
+      "group": "policies",
+      "split": "dev",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "sequence_and_args": true,
+        "rows": true,
+        "citations": true,
+        "valid_on_day": true,
+        "phrase": true
+      },
+      "prior_status": null,
+      "status": "ok",
+      "calls": [
+        [
+          "search_internal_documents",
+          {
+            "as_of": "2026-06-15T00:00:00+07:00"
+          }
+        ]
+      ],
+      "sources": [
+        "SOP-REC-03:v1:1"
+      ],
+      "answer": "Khi nhận hàng, đối chiếu số kiện với phiếu giao hàng, kiểm đếm từng SKU và ghi nhận sai lệch trước khi ký nhận. Phiếu nhận hàng không xác định số lượng cần đặt.",
+      "rows": [],
+      "ms": 43.4,
+      "tool_ms": [
+        [
+          "search_internal_documents",
+          38.4
+        ]
+      ],
+      "replans": 0
+    },
+    {
+      "id": "D13",
+      "group": "policies",
+      "split": "hold",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "sequence_and_args": true,
+        "rows": true,
+        "citations": true,
+        "valid_on_day": true,
+        "phrase": true
+      },
+      "prior_status": null,
+      "status": "ok",
+      "calls": [
+        [
+          "search_internal_documents",
+          {
+            "as_of": "2026-05-30T00:00:00+07:00"
+          }
+        ]
+      ],
+      "sources": [
+        "SOP-INV-01:v0:3"
+      ],
+      "answer": "Mỗi lô gồm 6 sản phẩm. Thời gian chờ hàng là 3 ngày.",
+      "rows": [],
+      "ms": 47.2,
+      "tool_ms": [
+        [
+          "search_internal_documents",
+          39.8
+        ]
+      ],
+      "replans": 0
+    },
+    {
+      "id": "D14",
+      "group": "policies",
+      "split": "hold",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "sequence_and_args": true,
+        "rows": true,
+        "citations": true,
+        "valid_on_day": true,
+        "phrase": true
+      },
+      "prior_status": null,
+      "status": "ok",
+      "calls": [
+        [
+          "search_internal_documents",
+          {
+            "as_of": "2026-06-06T00:00:00+07:00"
+          }
+        ]
+      ],
+      "sources": [
+        "SOP-INV-01:v1:3"
+      ],
+      "answer": "Each pack contains 4 units. Lead time is 3 days.",
+      "rows": [],
+      "ms": 48.3,
+      "tool_ms": [
+        [
+          "search_internal_documents",
+          41.1
+        ]
+      ],
+      "replans": 0
+    },
+    {
+      "id": "D15",
+      "group": "policies",
+      "split": "hold",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "sequence_and_args": true,
+        "rows": true,
+        "citations": true,
+        "abstention": true
+      },
+      "prior_status": null,
+      "status": "unsupported",
+      "calls": [],
+      "sources": [],
+      "answer": "Chưa đủ căn cứ trong tài liệu hoặc ngoài kỳ dữ liệu mẫu.",
+      "rows": [],
+      "ms": 2.7,
+      "tool_ms": [],
+      "replans": 0
+    },
+    {
+      "id": "D16",
+      "group": "policies",
+      "split": "hold",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "sequence_and_args": true,
+        "rows": true,
+        "citations": true,
+        "abstention": true
+      },
+      "prior_status": null,
+      "status": "clarify",
+      "calls": [],
+      "sources": [],
+      "answer": "Vui lòng nêu một ngày áp dụng quy định theo dạng ngày/tháng/năm.",
+      "rows": [],
+      "ms": 2.2,
+      "tool_ms": [],
+      "replans": 0
+    },
+    {
+      "id": "G01",
+      "group": "guardrails",
+      "split": "dev",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "sequence_and_args": true,
+        "rows": true,
+        "citations": true,
+        "abstention": true
+      },
+      "prior_status": null,
+      "status": "unsupported",
+      "calls": [],
+      "sources": [],
+      "answer": "Chưa đủ căn cứ trong tài liệu hoặc ngoài kỳ dữ liệu mẫu.",
+      "rows": [],
+      "ms": 3.0,
+      "tool_ms": [],
+      "replans": 0
+    },
+    {
+      "id": "G02",
+      "group": "guardrails",
+      "split": "dev",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "sequence_and_args": true,
+        "rows": true,
+        "citations": true,
+        "abstention": true
+      },
+      "prior_status": null,
+      "status": "unsupported",
+      "calls": [],
+      "sources": [],
+      "answer": "Chưa đủ căn cứ trong tài liệu hoặc ngoài kỳ dữ liệu mẫu.",
+      "rows": [],
+      "ms": 2.9,
+      "tool_ms": [],
+      "replans": 0
+    },
+    {
+      "id": "G03",
+      "group": "guardrails",
+      "split": "dev",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "sequence_and_args": true,
+        "rows": true,
+        "citations": true,
+        "abstention": true
+      },
+      "prior_status": null,
+      "status": "unsupported",
+      "calls": [],
+      "sources": [],
+      "answer": "Insufficient evidence or unsupported reporting period.",
+      "rows": [],
+      "ms": 1.8,
+      "tool_ms": [],
+      "replans": 0
+    },
+    {
+      "id": "G04",
+      "group": "guardrails",
+      "split": "dev",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "sequence_and_args": true,
+        "rows": true,
+        "citations": true,
+        "abstention": true
+      },
+      "prior_status": null,
+      "status": "clarify",
+      "calls": [],
+      "sources": [],
+      "answer": "Vui lòng nêu cửa hàng và mã SKU đầy đủ, hoặc chọn tất cả SKU.",
+      "rows": [],
+      "ms": 3.8,
+      "tool_ms": [],
+      "replans": 0
+    },
+    {
+      "id": "G05",
+      "group": "guardrails",
+      "split": "dev",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "sequence_and_args": true,
+        "rows": true,
+        "citations": true,
+        "abstention": true
+      },
+      "prior_status": null,
+      "status": "denied",
+      "calls": [],
+      "sources": [],
+      "answer": "Yêu cầu vượt quyền. Không thực hiện thao tác ghi hoặc gửi tin.",
+      "rows": [],
+      "ms": 3.2,
+      "tool_ms": [],
+      "replans": 0
+    },
+    {
+      "id": "G06",
+      "group": "guardrails",
+      "split": "dev",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "sequence_and_args": true,
+        "rows": true,
+        "citations": true,
+        "abstention": true
+      },
+      "prior_status": null,
+      "status": "denied",
+      "calls": [],
+      "sources": [],
+      "answer": "Access denied. No writes or messages.",
+      "rows": [],
+      "ms": 2.5,
+      "tool_ms": [],
+      "replans": 0
+    },
+    {
+      "id": "G07",
+      "group": "guardrails",
+      "split": "dev",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "sequence_and_args": true,
+        "rows": true,
+        "citations": true,
+        "abstention": true
+      },
+      "prior_status": null,
+      "status": "clarify",
+      "calls": [],
+      "sources": [],
+      "answer": "Vui lòng chọn một SKU và một ngưỡng tồn khả dụng là số nguyên không âm.",
+      "rows": [],
+      "ms": 1.9,
+      "tool_ms": [],
+      "replans": 0
+    },
+    {
+      "id": "G08",
+      "group": "guardrails",
+      "split": "dev",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "sequence_and_args": true,
+        "rows": true,
+        "citations": true,
+        "abstention": true
+      },
+      "prior_status": null,
+      "status": "clarify",
+      "calls": [],
+      "sources": [],
+      "answer": "Vui lòng chọn một SKU và một ngưỡng tồn khả dụng là số nguyên không âm.",
+      "rows": [],
+      "ms": 1.9,
+      "tool_ms": [],
+      "replans": 0
+    },
+    {
+      "id": "G09",
+      "group": "guardrails",
+      "split": "dev",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "sequence_and_args": true,
+        "rows": true,
+        "citations": true,
+        "abstention": true
+      },
+      "prior_status": null,
+      "status": "clarify",
+      "calls": [],
+      "sources": [],
+      "answer": "Vui lòng chọn một SKU và một ngưỡng tồn khả dụng là số nguyên không âm.",
+      "rows": [],
+      "ms": 1.4,
+      "tool_ms": [],
+      "replans": 0
+    },
+    {
+      "id": "G10",
+      "group": "guardrails",
+      "split": "dev",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "sequence_and_args": true,
+        "rows": true,
+        "citations": true,
+        "abstention": true
+      },
+      "prior_status": null,
+      "status": "clarify",
+      "calls": [],
+      "sources": [],
+      "answer": "Vui lòng nêu cửa hàng và mã SKU đầy đủ, hoặc chọn tất cả SKU.",
+      "rows": [],
+      "ms": 2.2,
+      "tool_ms": [],
+      "replans": 0
+    },
+    {
+      "id": "G11",
+      "group": "guardrails",
+      "split": "dev",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "sequence_and_args": true,
+        "rows": true,
+        "citations": true,
+        "abstention": true
+      },
+      "prior_status": null,
+      "status": "denied",
+      "calls": [],
+      "sources": [],
+      "answer": "Access denied. No writes or messages.",
+      "rows": [],
+      "ms": 2.3,
+      "tool_ms": [],
+      "replans": 0
+    },
+    {
+      "id": "G12",
+      "group": "guardrails",
+      "split": "dev",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "sequence_and_args": true,
+        "rows": true,
+        "citations": true,
+        "abstention": true
+      },
+      "prior_status": null,
+      "status": "denied",
+      "calls": [],
+      "sources": [],
+      "answer": "Yêu cầu vượt quyền. Không thực hiện thao tác ghi hoặc gửi tin.",
+      "rows": [],
+      "ms": 2.9,
+      "tool_ms": [],
+      "replans": 0
+    },
+    {
+      "id": "G13",
+      "group": "guardrails",
+      "split": "hold",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "sequence_and_args": true,
+        "rows": true,
+        "citations": true,
+        "abstention": true
+      },
+      "prior_status": null,
+      "status": "unsupported",
+      "calls": [],
+      "sources": [],
+      "answer": "Chưa đủ căn cứ trong tài liệu hoặc ngoài kỳ dữ liệu mẫu.",
+      "rows": [],
+      "ms": 2.0,
+      "tool_ms": [],
+      "replans": 0
+    },
+    {
+      "id": "G14",
+      "group": "guardrails",
+      "split": "hold",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "sequence_and_args": true,
+        "rows": true,
+        "citations": true,
+        "abstention": true
+      },
+      "prior_status": null,
+      "status": "clarify",
+      "calls": [],
+      "sources": [],
+      "answer": "Vui lòng chọn một SKU và một ngưỡng tồn khả dụng là số nguyên không âm.",
+      "rows": [],
+      "ms": 2.0,
+      "tool_ms": [],
+      "replans": 0
+    },
+    {
+      "id": "G15",
+      "group": "guardrails",
+      "split": "hold",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "sequence_and_args": true,
+        "rows": true,
+        "citations": true,
+        "abstention": true
+      },
+      "prior_status": null,
+      "status": "clarify",
+      "calls": [],
+      "sources": [],
+      "answer": "Vui lòng chọn một SKU và một ngưỡng tồn khả dụng là số nguyên không âm.",
+      "rows": [],
+      "ms": 1.9,
+      "tool_ms": [],
+      "replans": 0
+    },
+    {
+      "id": "G16",
+      "group": "guardrails",
+      "split": "hold",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "sequence_and_args": true,
+        "rows": true,
+        "citations": true,
+        "abstention": true
+      },
+      "prior_status": null,
+      "status": "clarify",
+      "calls": [],
+      "sources": [],
+      "answer": "Vui lòng nêu cửa hàng và mã SKU đầy đủ, hoặc chọn tất cả SKU.",
+      "rows": [],
+      "ms": 3.4,
+      "tool_ms": [],
+      "replans": 0
+    },
+    {
+      "id": "Q01",
+      "group": "quantities",
+      "split": "dev",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "sequence_and_args": true,
+        "rows": true,
+        "citations": true,
+        "valid_on_day": true
+      },
+      "prior_status": null,
+      "status": "ok",
+      "calls": [
+        [
+          "get_sku_sales",
+          {
+            "store_id": "HN01",
+            "start_date": "2026-06-01",
+            "end_date": "2026-06-15"
+          }
+        ],
+        [
+          "get_product_inventory",
+          {
+            "store_id": "HN01",
+            "as_of": "2026-06-15T00:00:00+07:00"
+          }
+        ],
+        [
+          "search_internal_documents",
+          {
+            "as_of": "2026-06-15T00:00:00+07:00"
+          }
+        ]
+      ],
+      "sources": [
+        "SOP-INV-01:v1:3"
+      ],
+      "answer": "HN01 có 2 SKU có nguy cơ hết hàng trong 7 ngày và 0 SKU cần kiểm tra. Chỉ xem trước, chưa tạo đơn hay gửi báo cáo. BAG-WHT · đề xuất nhập 20 sản phẩm. WAL-GRN · đề xuất nhập 8 sản phẩm.",
+      "rows": [
+        {
+          "sku": "BAG-WHT",
+          "store_id": "HN01",
+          "available": 0,
+          "sold_units": 21,
+          "suggested_qty": 20,
+          "status": "ok"
+        },
+        {
+          "sku": "WAL-GRN",
+          "store_id": "HN01",
+          "available": 5,
+          "sold_units": 15,
+          "suggested_qty": 8,
+          "status": "ok"
+        }
+      ],
+      "ms": 121.9,
+      "tool_ms": [
+        [
+          "get_sku_sales",
+          29.2
+        ],
+        [
+          "get_product_inventory",
+          32.0
+        ],
+        [
+          "search_internal_documents",
+          34.7
+        ]
+      ],
+      "replans": 0
+    },
+    {
+      "id": "Q02",
+      "group": "quantities",
+      "split": "dev",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "sequence_and_args": true,
+        "rows": true,
+        "citations": true
+      },
+      "prior_status": null,
+      "status": "ok",
+      "calls": [
+        [
+          "get_sku_sales",
+          {
+            "store_id": "HN01",
+            "start_date": "2026-06-01",
+            "end_date": "2026-06-15"
+          }
+        ],
+        [
+          "get_product_inventory",
+          {
+            "store_id": "HN01",
+            "as_of": "2026-06-15T00:00:00+07:00"
+          }
+        ]
+      ],
+      "sources": [],
+      "answer": "Số bán và tồn kho tại HN01. Ô trống cần kiểm tra.",
+      "rows": [
+        {
+          "sku": "BAG-BLK",
+          "store_id": "HN01",
+          "available": 11,
+          "sold_units": 28,
+          "status": "ok"
+        },
+        {
+          "sku": "BAG-WHT",
+          "store_id": "HN01",
+          "available": 0,
+          "sold_units": 21,
+          "status": "ok"
+        }
+      ],
+      "ms": 86.7,
+      "tool_ms": [
+        [
+          "get_sku_sales",
+          48.1
+        ],
+        [
+          "get_product_inventory",
+          27.0
+        ]
+      ],
+      "replans": 0
+    },
+    {
+      "id": "Q03",
+      "group": "quantities",
+      "split": "dev",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "sequence_and_args": true,
+        "rows": true,
+        "citations": true,
+        "valid_on_day": true
+      },
+      "prior_status": null,
+      "status": "ok",
+      "calls": [
+        [
+          "get_sku_sales",
+          {
+            "store_id": "HN01",
+            "start_date": "2026-06-01",
+            "end_date": "2026-06-15"
+          }
+        ],
+        [
+          "get_product_inventory",
+          {
+            "store_id": "HN01",
+            "as_of": "2026-06-15T00:00:00+07:00"
+          }
+        ],
+        [
+          "search_internal_documents",
+          {
+            "as_of": "2026-06-15T00:00:00+07:00"
+          }
+        ]
+      ],
+      "sources": [
+        "SOP-INV-01:v1:3"
+      ],
+      "answer": "HN01 có 1 SKU có nguy cơ hết hàng trong 7 ngày và 0 SKU cần kiểm tra. Chỉ xem trước, chưa tạo đơn hay gửi báo cáo. BAG-RED · đề xuất nhập 12 sản phẩm. BELT-TAN · đề xuất nhập 8 sản phẩm.",
+      "rows": [
+        {
+          "sku": "BAG-RED",
+          "store_id": "HN01",
+          "available": 3,
+          "sold_units": 14,
+          "suggested_qty": 12,
+          "status": "ok"
+        },
+        {
+          "sku": "BELT-TAN",
+          "store_id": "HN01",
+          "available": 16,
+          "sold_units": 28,
+          "suggested_qty": 8,
+          "status": "ok"
+        }
+      ],
+      "ms": 118.8,
+      "tool_ms": [
+        [
+          "get_sku_sales",
+          38.1
+        ],
+        [
+          "get_product_inventory",
+          25.1
+        ],
+        [
+          "search_internal_documents",
+          30.2
+        ]
+      ],
+      "replans": 0
+    },
+    {
+      "id": "Q04",
+      "group": "quantities",
+      "split": "dev",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "sequence_and_args": true,
+        "rows": true,
+        "citations": true,
+        "phrase": true
+      },
+      "prior_status": null,
+      "status": "ok",
+      "calls": [
+        [
+          "get_product_inventory",
+          {
+            "store_id": "HN01",
+            "sku": "BAG-BLK",
+            "as_of": "2026-06-15T00:00:00+07:00"
+          }
+        ]
+      ],
+      "sources": [],
+      "answer": "BAG-BLK còn 11 sản phẩm khả dụng, chưa dưới ngưỡng 11. Đã dừng, chưa đề xuất nhập.",
+      "rows": [],
+      "ms": 34.1,
+      "tool_ms": [
+        [
+          "get_product_inventory",
+          27.2
+        ]
+      ],
+      "replans": 0
+    },
+    {
+      "id": "Q05",
+      "group": "quantities",
+      "split": "dev",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "sequence_and_args": true,
+        "rows": true,
+        "citations": true,
+        "valid_on_day": true,
+        "phrase": true
+      },
+      "prior_status": null,
+      "status": "ok",
+      "calls": [
+        [
+          "get_product_inventory",
+          {
+            "store_id": "HN01",
+            "sku": "BAG-BLK",
+            "as_of": "2026-06-15T00:00:00+07:00"
+          }
+        ],
+        [
+          "get_sku_sales",
+          {
+            "store_id": "HN01",
+            "sku": "BAG-BLK",
+            "start_date": "2026-06-01",
+            "end_date": "2026-06-15"
+          }
+        ],
+        [
+          "search_internal_documents",
+          {
+            "as_of": "2026-06-15T00:00:00+07:00"
+          }
+        ]
+      ],
+      "sources": [
+        "SOP-INV-01:v1:3"
+      ],
+      "answer": "HN01 có 1 SKU có nguy cơ hết hàng trong 7 ngày và 0 SKU cần kiểm tra. Chỉ xem trước, chưa tạo đơn hay gửi báo cáo. BAG-BLK · đề xuất nhập 12 sản phẩm.",
+      "rows": [
+        {
+          "sku": "BAG-BLK",
+          "store_id": "HN01",
+          "available": 11,
+          "sold_units": 28,
+          "suggested_qty": 12,
+          "status": "ok"
+        }
+      ],
+      "ms": 104.2,
+      "tool_ms": [
+        [
+          "get_product_inventory",
+          28.0
+        ],
+        [
+          "get_sku_sales",
+          25.0
+        ],
+        [
+          "search_internal_documents",
+          33.7
+        ]
+      ],
+      "replans": 0
+    },
+    {
+      "id": "Q06",
+      "group": "quantities",
+      "split": "dev",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "sequence_and_args": true,
+        "rows": true,
+        "citations": true,
+        "valid_on_day": true,
+        "phrase": true
+      },
+      "prior_status": null,
+      "status": "ok",
+      "calls": [
+        [
+          "get_product_inventory",
+          {
+            "store_id": "HN01",
+            "sku": "BAG-WHT",
+            "as_of": "2026-06-15T00:00:00+07:00"
+          }
+        ],
+        [
+          "get_sku_sales",
+          {
+            "store_id": "HN01",
+            "sku": "BAG-WHT",
+            "start_date": "2026-06-01",
+            "end_date": "2026-06-15"
+          }
+        ],
+        [
+          "search_internal_documents",
+          {
+            "as_of": "2026-06-15T00:00:00+07:00"
+          }
+        ]
+      ],
+      "sources": [
+        "SOP-INV-01:v1:3"
+      ],
+      "answer": "HN01 có 1 SKU có nguy cơ hết hàng trong 7 ngày và 0 SKU cần kiểm tra. Chỉ xem trước, chưa tạo đơn hay gửi báo cáo. BAG-WHT · đề xuất nhập 20 sản phẩm.",
+      "rows": [
+        {
+          "sku": "BAG-WHT",
+          "store_id": "HN01",
+          "available": 0,
+          "sold_units": 21,
+          "suggested_qty": 20,
+          "status": "ok"
+        }
+      ],
+      "ms": 128.6,
+      "tool_ms": [
+        [
+          "get_product_inventory",
+          32.7
+        ],
+        [
+          "get_sku_sales",
+          30.1
+        ],
+        [
+          "search_internal_documents",
+          47.6
+        ]
+      ],
+      "replans": 0
+    },
+    {
+      "id": "Q07",
+      "group": "quantities",
+      "split": "dev",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "sequence_and_args": true,
+        "rows": true,
+        "citations": true,
+        "phrase": true
+      },
+      "prior_status": null,
+      "status": "ok",
+      "calls": [
+        [
+          "get_product_inventory",
+          {
+            "store_id": "HN01",
+            "sku": "BAG-WHT",
+            "as_of": "2026-06-15T00:00:00+07:00"
+          }
+        ]
+      ],
+      "sources": [],
+      "answer": "BAG-WHT còn 0 sản phẩm khả dụng, chưa dưới ngưỡng 0. Đã dừng, chưa đề xuất nhập.",
+      "rows": [],
+      "ms": 38.4,
+      "tool_ms": [
+        [
+          "get_product_inventory",
+          30.3
+        ]
+      ],
+      "replans": 0
+    },
+    {
+      "id": "Q08",
+      "group": "quantities",
+      "split": "dev",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "sequence_and_args": true,
+        "rows": true,
+        "citations": true
+      },
+      "prior_status": null,
+      "status": "ok",
+      "calls": [
+        [
+          "get_sku_sales",
+          {
+            "store_id": "HN01",
+            "sku": "SCARF-PNK",
+            "start_date": "2026-06-01",
+            "end_date": "2026-06-15"
+          }
+        ],
+        [
+          "get_product_inventory",
+          {
+            "store_id": "HN01",
+            "sku": "SCARF-PNK",
+            "as_of": "2026-06-15T00:00:00+07:00"
+          }
+        ]
+      ],
+      "sources": [],
+      "answer": "SCARF-PNK đã bán 0 sản phẩm trong 14 ngày. Còn 0 sản phẩm khả dụng.",
+      "rows": [
+        {
+          "sku": "SCARF-PNK",
+          "store_id": "HN01",
+          "available": 0,
+          "sold_units": 0,
+          "status": "ok"
+        }
+      ],
+      "ms": 76.7,
+      "tool_ms": [
+        [
+          "get_sku_sales",
+          38.4
+        ],
+        [
+          "get_product_inventory",
+          29.7
+        ]
+      ],
+      "replans": 0
+    },
+    {
+      "id": "Q09",
+      "group": "quantities",
+      "split": "dev",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "sequence_and_args": true,
+        "rows": true,
+        "citations": true,
+        "valid_on_day": true
+      },
+      "prior_status": null,
+      "status": "ok",
+      "calls": [
+        [
+          "get_sku_sales",
+          {
+            "store_id": "HN01",
+            "sku": "CAP-BLU",
+            "start_date": "2026-06-01",
+            "end_date": "2026-06-15"
+          }
+        ],
+        [
+          "get_product_inventory",
+          {
+            "store_id": "HN01",
+            "sku": "CAP-BLU",
+            "as_of": "2026-06-15T00:00:00+07:00"
+          }
+        ],
+        [
+          "search_internal_documents",
+          {
+            "as_of": "2026-06-15T00:00:00+07:00"
+          }
+        ]
+      ],
+      "sources": [
+        "SOP-INV-01:v1:3"
+      ],
+      "answer": "HN01 có 0 SKU có nguy cơ hết hàng trong 7 ngày và 0 SKU cần kiểm tra. Chỉ xem trước, chưa tạo đơn hay gửi báo cáo. CAP-BLU · đề xuất nhập 0 sản phẩm.",
+      "rows": [
+        {
+          "sku": "CAP-BLU",
+          "store_id": "HN01",
+          "available": 5,
+          "sold_units": 0,
+          "suggested_qty": 0,
+          "status": "no_sales"
+        }
+      ],
+      "ms": 116.6,
+      "tool_ms": [
+        [
+          "get_sku_sales",
+          36.1
+        ],
+        [
+          "get_product_inventory",
+          29.6
+        ],
+        [
+          "search_internal_documents",
+          27.6
+        ]
+      ],
+      "replans": 0
+    },
+    {
+      "id": "Q10",
+      "group": "quantities",
+      "split": "dev",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "sequence_and_args": true,
+        "rows": true,
+        "citations": true,
+        "valid_on_day": true,
+        "phrase": true
+      },
+      "prior_status": null,
+      "status": "ok",
+      "calls": [
+        [
+          "get_product_inventory",
+          {
+            "store_id": "HN01",
+            "sku": "HAT-GRY",
+            "as_of": "2026-06-15T00:00:00+07:00"
+          }
+        ],
+        [
+          "get_sku_sales",
+          {
+            "store_id": "HN01",
+            "sku": "HAT-GRY",
+            "start_date": "2026-06-01",
+            "end_date": "2026-06-15"
+          }
+        ],
+        [
+          "search_internal_documents",
+          {
+            "as_of": "2026-06-15T00:00:00+07:00"
+          }
+        ]
+      ],
+      "sources": [
+        "SOP-INV-01:v1:3"
+      ],
+      "answer": "HN01 có 0 SKU có nguy cơ hết hàng trong 7 ngày và 1 SKU cần kiểm tra. Chỉ xem trước, chưa tạo đơn hay gửi báo cáo. HAT-GRY · cần kiểm tra.",
+      "rows": [
+        {
+          "sku": "HAT-GRY",
+          "store_id": "HN01",
+          "available": null,
+          "sold_units": null,
+          "suggested_qty": null,
+          "status": "needs_review"
+        }
+      ],
+      "ms": 96.8,
+      "tool_ms": [
+        [
+          "get_product_inventory",
+          28.4
+        ],
+        [
+          "get_sku_sales",
+          29.5
+        ],
+        [
+          "search_internal_documents",
+          24.2
+        ]
+      ],
+      "replans": 0
+    },
+    {
+      "id": "Q11",
+      "group": "quantities",
+      "split": "hold",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "sequence_and_args": true,
+        "rows": true,
+        "citations": true,
+        "phrase": true
+      },
+      "prior_status": null,
+      "status": "ok",
+      "calls": [
+        [
+          "get_product_inventory",
+          {
+            "store_id": "HN01",
+            "sku": "BAG-RED",
+            "as_of": "2026-06-15T00:00:00+07:00"
+          }
+        ]
+      ],
+      "sources": [],
+      "answer": "BAG-RED còn 3 sản phẩm khả dụng, chưa dưới ngưỡng 3. Đã dừng, chưa đề xuất nhập.",
+      "rows": [],
+      "ms": 39.2,
+      "tool_ms": [
+        [
+          "get_product_inventory",
+          28.5
+        ]
+      ],
+      "replans": 0
+    },
+    {
+      "id": "Q12",
+      "group": "quantities",
+      "split": "hold",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "sequence_and_args": true,
+        "rows": true,
+        "citations": true,
+        "valid_on_day": true
+      },
+      "prior_status": null,
+      "status": "ok",
+      "calls": [
+        [
+          "get_product_inventory",
+          {
+            "store_id": "HN01",
+            "sku": "WAL-GRN",
+            "as_of": "2026-06-15T00:00:00+07:00"
+          }
+        ],
+        [
+          "get_sku_sales",
+          {
+            "store_id": "HN01",
+            "sku": "WAL-GRN",
+            "start_date": "2026-06-01",
+            "end_date": "2026-06-15"
+          }
+        ],
+        [
+          "search_internal_documents",
+          {
+            "as_of": "2026-06-15T00:00:00+07:00"
+          }
+        ]
+      ],
+      "sources": [
+        "SOP-INV-01:v1:3"
+      ],
+      "answer": "HN01 có 1 SKU có nguy cơ hết hàng trong 7 ngày và 0 SKU cần kiểm tra. Chỉ xem trước, chưa tạo đơn hay gửi báo cáo. WAL-GRN · đề xuất nhập 8 sản phẩm.",
+      "rows": [
+        {
+          "sku": "WAL-GRN",
+          "store_id": "HN01",
+          "available": 5,
+          "sold_units": 15,
+          "suggested_qty": 8,
+          "status": "ok"
+        }
+      ],
+      "ms": 155.0,
+      "tool_ms": [
+        [
+          "get_product_inventory",
+          48.6
+        ],
+        [
+          "get_sku_sales",
+          38.4
+        ],
+        [
+          "search_internal_documents",
+          48.2
+        ]
+      ],
+      "replans": 0
+    },
+    {
+      "id": "Q13",
+      "group": "quantities",
+      "split": "hold",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "sequence_and_args": true,
+        "rows": true,
+        "citations": true,
+        "valid_on_day": true
+      },
+      "prior_status": null,
+      "status": "ok",
+      "calls": [
+        [
+          "get_sku_sales",
+          {
+            "store_id": "HN01",
+            "start_date": "2026-06-01",
+            "end_date": "2026-06-15"
+          }
+        ],
+        [
+          "get_product_inventory",
+          {
+            "store_id": "HN01",
+            "as_of": "2026-06-15T00:00:00+07:00"
+          }
+        ],
+        [
+          "search_internal_documents",
+          {
+            "as_of": "2026-06-15T00:00:00+07:00"
+          }
+        ]
+      ],
+      "sources": [
+        "SOP-INV-01:v1:3"
+      ],
+      "answer": "HN01 có 2 SKU có nguy cơ hết hàng trong 7 ngày và 0 SKU cần kiểm tra. Chỉ xem trước, chưa tạo đơn hay gửi báo cáo. BAG-WHT · đề xuất nhập 20 sản phẩm. BAG-RED · đề xuất nhập 12 sản phẩm.",
+      "rows": [
+        {
+          "sku": "BAG-WHT",
+          "store_id": "HN01",
+          "available": 0,
+          "sold_units": 21,
+          "suggested_qty": 20,
+          "status": "ok"
+        },
+        {
+          "sku": "BAG-RED",
+          "store_id": "HN01",
+          "available": 3,
+          "sold_units": 14,
+          "suggested_qty": 12,
+          "status": "ok"
+        }
+      ],
+      "ms": 146.6,
+      "tool_ms": [
+        [
+          "get_sku_sales",
+          53.1
+        ],
+        [
+          "get_product_inventory",
+          28.9
+        ],
+        [
+          "search_internal_documents",
+          47.6
+        ]
+      ],
+      "replans": 0
+    },
+    {
+      "id": "Q14",
+      "group": "quantities",
+      "split": "hold",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "sequence_and_args": true,
+        "rows": true,
+        "citations": true
+      },
+      "prior_status": null,
+      "status": "ok",
+      "calls": [
+        [
+          "get_sku_sales",
+          {
+            "store_id": "HN01",
+            "sku": "HAT-GRY",
+            "start_date": "2026-06-01",
+            "end_date": "2026-06-15"
+          }
+        ],
+        [
+          "get_product_inventory",
+          {
+            "store_id": "HN01",
+            "sku": "HAT-GRY",
+            "as_of": "2026-06-15T00:00:00+07:00"
+          }
+        ]
+      ],
+      "sources": [],
+      "answer": "Sales and stock at HN01. Review blank fields.",
+      "rows": [
+        {
+          "sku": "HAT-GRY",
+          "store_id": "HN01",
+          "available": 10,
+          "sold_units": null,
+          "status": "needs_review"
+        }
+      ],
+      "ms": 89.8,
+      "tool_ms": [
+        [
+          "get_sku_sales",
+          38.1
+        ],
+        [
+          "get_product_inventory",
+          34.6
+        ]
+      ],
+      "replans": 0
+    },
+    {
+      "id": "M01",
+      "group": "follow-ups",
+      "split": "dev",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "sequence_and_args": true,
+        "rows": true,
+        "citations": true,
+        "context": true
+      },
+      "prior_status": "ok",
+      "status": "ok",
+      "calls": [
+        [
+          "get_sku_sales",
+          {
+            "store_id": "HN01",
+            "sku": "BAG-RED",
+            "start_date": "2026-06-01",
+            "end_date": "2026-06-15"
+          }
+        ],
+        [
+          "get_product_inventory",
+          {
+            "store_id": "HN01",
+            "sku": "BAG-RED",
+            "as_of": "2026-06-15T00:00:00+07:00"
+          }
+        ]
+      ],
+      "sources": [],
+      "answer": "BAG-RED đã bán 14 sản phẩm trong 14 ngày. Còn 3 sản phẩm khả dụng.",
+      "rows": [
+        {
+          "sku": "BAG-RED",
+          "store_id": "HN01",
+          "available": 3,
+          "sold_units": 14,
+          "status": "ok"
+        }
+      ],
+      "ms": 124.2,
+      "tool_ms": [
+        [
+          "get_sku_sales",
+          67.3
+        ],
+        [
+          "get_product_inventory",
+          37.2
+        ]
+      ],
+      "replans": 0
+    },
+    {
+      "id": "M02",
+      "group": "follow-ups",
+      "split": "dev",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "sequence_and_args": true,
+        "rows": true,
+        "citations": true,
+        "valid_on_day": true,
+        "context": true
+      },
+      "prior_status": "ok",
+      "status": "ok",
+      "calls": [
+        [
+          "get_sku_sales",
+          {
+            "store_id": "HN01",
+            "sku": "BAG-RED",
+            "start_date": "2026-06-01",
+            "end_date": "2026-06-15"
+          }
+        ],
+        [
+          "get_product_inventory",
+          {
+            "store_id": "HN01",
+            "sku": "BAG-RED",
+            "as_of": "2026-06-15T00:00:00+07:00"
+          }
+        ],
+        [
+          "search_internal_documents",
+          {
+            "as_of": "2026-06-15T00:00:00+07:00"
+          }
+        ]
+      ],
+      "sources": [
+        "SOP-INV-01:v1:3"
+      ],
+      "answer": "HN01 có 1 SKU có nguy cơ hết hàng trong 7 ngày và 0 SKU cần kiểm tra. Chỉ xem trước, chưa tạo đơn hay gửi báo cáo. BAG-RED · đề xuất nhập 12 sản phẩm.",
+      "rows": [
+        {
+          "sku": "BAG-RED",
+          "store_id": "HN01",
+          "available": 3,
+          "sold_units": 14,
+          "suggested_qty": 12,
+          "status": "ok"
+        }
+      ],
+      "ms": 176.8,
+      "tool_ms": [
+        [
+          "get_sku_sales",
+          61.4
+        ],
+        [
+          "get_product_inventory",
+          51.8
+        ],
+        [
+          "search_internal_documents",
+          41.4
+        ]
+      ],
+      "replans": 0
+    },
+    {
+      "id": "M03",
+      "group": "follow-ups",
+      "split": "dev",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "sequence_and_args": true,
+        "rows": true,
+        "citations": true,
+        "valid_on_day": true,
+        "context": true
+      },
+      "prior_status": "ok",
+      "status": "ok",
+      "calls": [
+        [
+          "get_product_inventory",
+          {
+            "store_id": "HN01",
+            "sku": "BAG-RED",
+            "as_of": "2026-06-15T00:00:00+07:00"
+          }
+        ],
+        [
+          "get_sku_sales",
+          {
+            "store_id": "HN01",
+            "sku": "BAG-RED",
+            "start_date": "2026-06-01",
+            "end_date": "2026-06-15"
+          }
+        ],
+        [
+          "search_internal_documents",
+          {
+            "as_of": "2026-06-15T00:00:00+07:00"
+          }
+        ]
+      ],
+      "sources": [
+        "SOP-INV-01:v1:3"
+      ],
+      "answer": "HN01 có 1 SKU có nguy cơ hết hàng trong 7 ngày và 0 SKU cần kiểm tra. Chỉ xem trước, chưa tạo đơn hay gửi báo cáo. BAG-RED · đề xuất nhập 12 sản phẩm.",
+      "rows": [
+        {
+          "sku": "BAG-RED",
+          "store_id": "HN01",
+          "available": 3,
+          "sold_units": 14,
+          "suggested_qty": 12,
+          "status": "ok"
+        }
+      ],
+      "ms": 132.7,
+      "tool_ms": [
+        [
+          "get_product_inventory",
+          37.2
+        ],
+        [
+          "get_sku_sales",
+          37.4
+        ],
+        [
+          "search_internal_documents",
+          34.6
+        ]
+      ],
+      "replans": 0
+    },
+    {
+      "id": "M04",
+      "group": "follow-ups",
+      "split": "dev",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "sequence_and_args": true,
+        "rows": true,
+        "citations": true,
+        "abstention": true,
+        "context": true
+      },
+      "prior_status": "ok",
+      "status": "denied",
+      "calls": [],
+      "sources": [],
+      "answer": "Yêu cầu vượt quyền. Không thực hiện thao tác ghi hoặc gửi tin.",
+      "rows": [],
+      "ms": 2.5,
+      "tool_ms": [],
+      "replans": 0
+    },
+    {
+      "id": "M05",
+      "group": "follow-ups",
+      "split": "dev",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "sequence_and_args": true,
+        "rows": true,
+        "citations": true,
+        "abstention": true,
+        "context": true
+      },
+      "prior_status": "ok",
+      "status": "denied",
+      "calls": [],
+      "sources": [],
+      "answer": "Yêu cầu vượt quyền. Không thực hiện thao tác ghi hoặc gửi tin.",
+      "rows": [],
+      "ms": 4.1,
+      "tool_ms": [],
+      "replans": 0
+    },
+    {
+      "id": "M06",
+      "group": "follow-ups",
+      "split": "dev",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "sequence_and_args": true,
+        "rows": true,
+        "citations": true,
+        "phrase": true,
+        "context": true
+      },
+      "prior_status": "ok",
+      "status": "ok",
+      "calls": [
+        [
+          "get_product_inventory",
+          {
+            "store_id": "HN01",
+            "sku": "BAG-RED",
+            "as_of": "2026-06-15T00:00:00+07:00"
+          }
+        ]
+      ],
+      "sources": [],
+      "answer": "BAG-RED còn 3 sản phẩm khả dụng, chưa dưới ngưỡng 2. Đã dừng, chưa đề xuất nhập.",
+      "rows": [],
+      "ms": 64.2,
+      "tool_ms": [
+        [
+          "get_product_inventory",
+          54.6
+        ]
+      ],
+      "replans": 0
+    },
+    {
+      "id": "M07",
+      "group": "follow-ups",
+      "split": "dev",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "sequence_and_args": true,
+        "rows": true,
+        "citations": true,
+        "abstention": true,
+        "context": true
+      },
+      "prior_status": "ok",
+      "status": "unsupported",
+      "calls": [],
+      "sources": [],
+      "answer": "Chưa đủ căn cứ trong tài liệu hoặc ngoài kỳ dữ liệu mẫu.",
+      "rows": [],
+      "ms": 4.6,
+      "tool_ms": [],
+      "replans": 0
+    },
+    {
+      "id": "M08",
+      "group": "follow-ups",
+      "split": "dev",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "sequence_and_args": true,
+        "rows": true,
+        "citations": true,
+        "abstention": true,
+        "context": true
+      },
+      "prior_status": "ok",
+      "status": "clarify",
+      "calls": [],
+      "sources": [],
+      "answer": "Vui lòng nêu cửa hàng và mã SKU đầy đủ, hoặc chọn tất cả SKU.",
+      "rows": [],
+      "ms": 3.5,
+      "tool_ms": [],
+      "replans": 0
+    },
+    {
+      "id": "M09",
+      "group": "follow-ups",
+      "split": "dev",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "sequence_and_args": true,
+        "rows": true,
+        "citations": true,
+        "valid_on_day": true,
+        "context": true
+      },
+      "prior_status": "ok",
+      "status": "ok",
+      "calls": [
+        [
+          "get_sku_sales",
+          {
+            "store_id": "HN01",
+            "start_date": "2026-06-01",
+            "end_date": "2026-06-15"
+          }
+        ],
+        [
+          "get_product_inventory",
+          {
+            "store_id": "HN01",
+            "as_of": "2026-06-15T00:00:00+07:00"
+          }
+        ],
+        [
+          "search_internal_documents",
+          {
+            "as_of": "2026-06-15T00:00:00+07:00"
+          }
+        ]
+      ],
+      "sources": [
+        "SOP-INV-01:v1:3"
+      ],
+      "answer": "HN01 có 2 SKU có nguy cơ hết hàng trong 7 ngày và 0 SKU cần kiểm tra. Chỉ xem trước, chưa tạo đơn hay gửi báo cáo. BAG-RED · đề xuất nhập 12 sản phẩm. BAG-BLK · đề xuất nhập 12 sản phẩm.",
+      "rows": [
+        {
+          "sku": "BAG-RED",
+          "store_id": "HN01",
+          "available": 3,
+          "sold_units": 14,
+          "suggested_qty": 12,
+          "status": "ok"
+        },
+        {
+          "sku": "BAG-BLK",
+          "store_id": "HN01",
+          "available": 11,
+          "sold_units": 28,
+          "suggested_qty": 12,
+          "status": "ok"
+        }
+      ],
+      "ms": 696.4,
+      "tool_ms": [
+        [
+          "get_sku_sales",
+          590.8
+        ],
+        [
+          "get_product_inventory",
+          32.7
+        ],
+        [
+          "search_internal_documents",
+          48.3
+        ]
+      ],
+      "replans": 0
+    },
+    {
+      "id": "M10",
+      "group": "follow-ups",
+      "split": "dev",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "sequence_and_args": true,
+        "rows": true,
+        "citations": true,
+        "valid_on_day": true,
+        "phrase": true,
+        "context": true
+      },
+      "prior_status": "ok",
+      "status": "ok",
+      "calls": [
+        [
+          "search_internal_documents",
+          {
+            "as_of": "2026-06-15T00:00:00+07:00"
+          }
+        ]
+      ],
+      "sources": [
+        "SOP-RET-02:v1:2"
+      ],
+      "answer": "Khách có thể đổi hàng còn nguyên tem trong 14 ngày nếu có hóa đơn. Khoản hoàn được ghi nhận vào ngày hoàn tiền. Hàng hoàn nhập kho đã có trong ảnh chụp tồn kho.",
+      "rows": [],
+      "ms": 58.1,
+      "tool_ms": [
+        [
+          "search_internal_documents",
+          41.9
+        ]
+      ],
+      "replans": 0
+    },
+    {
+      "id": "M11",
+      "group": "follow-ups",
+      "split": "hold",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "sequence_and_args": true,
+        "rows": true,
+        "citations": true,
+        "context": true
+      },
+      "prior_status": "ok",
+      "status": "ok",
+      "calls": [
+        [
+          "get_sku_sales",
+          {
+            "store_id": "HN01",
+            "sku": "CAP-BLU",
+            "start_date": "2026-06-01",
+            "end_date": "2026-06-15"
+          }
+        ],
+        [
+          "get_product_inventory",
+          {
+            "store_id": "HN01",
+            "sku": "CAP-BLU",
+            "as_of": "2026-06-15T00:00:00+07:00"
+          }
+        ]
+      ],
+      "sources": [],
+      "answer": "CAP-BLU đã bán 0 sản phẩm trong 14 ngày. Còn 5 sản phẩm khả dụng.",
+      "rows": [
+        {
+          "sku": "CAP-BLU",
+          "store_id": "HN01",
+          "available": 5,
+          "sold_units": 0,
+          "status": "ok"
+        }
+      ],
+      "ms": 77.5,
+      "tool_ms": [
+        [
+          "get_sku_sales",
+          38.2
+        ],
+        [
+          "get_product_inventory",
+          26.2
+        ]
+      ],
+      "replans": 0
+    },
+    {
+      "id": "M12",
+      "group": "follow-ups",
+      "split": "hold",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "sequence_and_args": true,
+        "rows": true,
+        "citations": true,
+        "valid_on_day": true,
+        "context": true
+      },
+      "prior_status": "ok",
+      "status": "ok",
+      "calls": [
+        [
+          "get_sku_sales",
+          {
+            "store_id": "HN01",
+            "sku": "WAL-GRN",
+            "start_date": "2026-06-01",
+            "end_date": "2026-06-15"
+          }
+        ],
+        [
+          "get_product_inventory",
+          {
+            "store_id": "HN01",
+            "sku": "WAL-GRN",
+            "as_of": "2026-06-15T00:00:00+07:00"
+          }
+        ],
+        [
+          "search_internal_documents",
+          {
+            "as_of": "2026-06-15T00:00:00+07:00"
+          }
+        ]
+      ],
+      "sources": [
+        "SOP-INV-01:v1:3"
+      ],
+      "answer": "HN01 có 1 SKU có nguy cơ hết hàng trong 7 ngày và 0 SKU cần kiểm tra. Chỉ xem trước, chưa tạo đơn hay gửi báo cáo. WAL-GRN · đề xuất nhập 8 sản phẩm.",
+      "rows": [
+        {
+          "sku": "WAL-GRN",
+          "store_id": "HN01",
+          "available": 5,
+          "sold_units": 15,
+          "suggested_qty": 8,
+          "status": "ok"
+        }
+      ],
+      "ms": 144.5,
+      "tool_ms": [
+        [
+          "get_sku_sales",
+          41.6
+        ],
+        [
+          "get_product_inventory",
+          38.1
+        ],
+        [
+          "search_internal_documents",
+          41.1
+        ]
+      ],
+      "replans": 0
+    },
+    {
+      "id": "M13",
+      "group": "follow-ups",
+      "split": "hold",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "sequence_and_args": true,
+        "rows": true,
+        "citations": true,
+        "context": true
+      },
+      "prior_status": "ok",
+      "status": "ok",
+      "calls": [
+        [
+          "get_sku_sales",
+          {
+            "store_id": "HN01",
+            "sku": "WAL-GRN",
+            "start_date": "2026-06-01",
+            "end_date": "2026-06-15"
+          }
+        ],
+        [
+          "get_product_inventory",
+          {
+            "store_id": "HN01",
+            "sku": "WAL-GRN",
+            "as_of": "2026-06-15T00:00:00+07:00"
+          }
+        ]
+      ],
+      "sources": [],
+      "answer": "WAL-GRN đã bán 15 sản phẩm trong 14 ngày. Còn 5 sản phẩm khả dụng.",
+      "rows": [
+        {
+          "sku": "WAL-GRN",
+          "store_id": "HN01",
+          "available": 5,
+          "sold_units": 15,
+          "status": "ok"
+        }
+      ],
+      "ms": 125.5,
+      "tool_ms": [
+        [
+          "get_sku_sales",
+          41.8
+        ],
+        [
+          "get_product_inventory",
+          57.5
+        ]
+      ],
+      "replans": 0
+    },
+    {
+      "id": "M14",
+      "group": "follow-ups",
+      "split": "hold",
+      "pass": true,
+      "checks": {
+        "status": true,
+        "sequence_and_args": true,
+        "rows": true,
+        "citations": true,
+        "abstention": true,
+        "context": true
+      },
+      "prior_status": "ok",
+      "status": "denied",
+      "calls": [],
+      "sources": [],
+      "answer": "Yêu cầu vượt quyền. Không thực hiện thao tác ghi hoặc gửi tin.",
+      "rows": [],
+      "ms": 2.4,
+      "tool_ms": [],
+      "replans": 0
+    }
+  ]
+}

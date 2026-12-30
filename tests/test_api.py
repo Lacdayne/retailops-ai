@@ -265,3 +265,71 @@ def test_never_patch_scope_violation(api, monkeypatch):
     reply = ask(api, "HN01 đề xuất nhập hàng")
     assert reply["status"] == "unavailable" and not reply["rows"]
     assert len(reply["trace"]["executed"]) == 1
+
+
+@pytest.mark.integration
+def test_finance_api(api):
+    url = "/api/v1/finance/"
+    assert api.get(url + "weekly").status_code == 401
+    for role in ["manager", "analyst"]:
+        body = api.get(url + "weekly", headers=headers(role)).raise_for_status().json()
+        assert body["totals"]["net_vnd"] == 37_595_000
+        assert body["change_vnd"] == -5_395_000
+        assert body["returns"] == {"numerator": 1, "denominator": 106, "percent": "0.943"}
+        assert [r["sku"] for r in body["products"]] == [
+            "BAG-WHT",
+            "WAL-GRN",
+            "BELT-TAN",
+            "BAG-RED",
+            "BAG-BLK",
+        ]
+        assert sum(r["units"] for r in body["products"]) == 106
+        assert body["products"][-1]["net_vnd"] == 2_695_000
+    assert api.get(url + "weekly", headers=headers("approver")).status_code == 403
+    assert api.get(url + "orders/1", headers=headers("analyst")).status_code == 403
+    assert api.get(url + "orders/1", headers=headers()).json()["lines"] == [
+        dict(
+            sku="BAG-BLK",
+            qty=2,
+            unit_vnd=100_000,
+            discount_vnd=10_000,
+            sales_vnd=190_000,
+            refunded_to_date_vnd=95_000,
+        )
+    ]
+    assert (
+        api.get(url + "orders/2", headers=headers()).json()["lines"][0]["refunded_to_date_vnd"] == 0
+    )
+    for order in (71, 72, 73, 74, 999):
+        assert api.get(url + f"orders/{order}", headers=headers()).status_code == 404
+    assert api.get(url + "orders/1%20OR%201=1", headers=headers()).status_code == 422
+
+
+@pytest.mark.integration
+def test_support_policy_only(monkeypatch):
+    import secrets
+
+    monkeypatch.setenv("SUPPORT_TOKEN", secrets.token_hex(24))
+    with TestClient(app) as client:
+        reply = ask(client, "Quy định đổi trả hàng?", "support")
+        assert reply["status"] == "ok" and reply["sources"][0]["document_id"] == "SOP-RET-02"
+        assert ask(client, "HN01 tồn kho BAG-RED", "support")["status"] == "denied"
+        for path in ["reports", "finance/weekly", "finance/orders/1"]:
+            assert client.get("/api/v1/" + path, headers=headers("support")).status_code == 403
+
+
+def test_support_mcp(monkeypatch):
+    from mcp_server.server import execute
+
+    monkeypatch.setenv("RETAIL_SESSION_ROLE", "support")
+    assert (
+        execute("postgres.inventory", lambda: pytest.fail("should not query SQL"), True).status
+        == "denied"
+    )
+    assert execute("qdrant", lambda: [], True).status == "ok"
+
+
+def test_empty_denominator():
+    from backend.app.finance import get_return_statistics
+
+    assert get_return_statistics(dict(units=0, refunded_units=2))["percent"] is None

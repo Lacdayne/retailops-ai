@@ -1,0 +1,85 @@
+{
+  "store": "HN01",
+  "start": "2026-06-01",
+  "end_exclusive": "2026-06-15",
+  "weeks": [
+    {
+      "week_of": "2026-06-01",
+      "orders": 35,
+      "units": 57,
+      "sales_vnd": 21590000,
+      "refunded_units": 1,
+      "refund_vnd": 95000,
+      "net_vnd": 21495000,
+      "aov_vnd": 616857,
+      "refund_flow_percent": "1.754"
+    },
+    {
+      "week_of": "2026-06-08",
+      "orders": 35,
+      "units": 49,
+      "sales_vnd": 16100000,
+      "refunded_units": 0,
+      "refund_vnd": 0,
+      "net_vnd": 16100000,
+      "aov_vnd": 460000,
+      "refund_flow_percent": "0.000"
+    }
+  ],
+  "products": [
+    {
+      "sku": "BAG-WHT",
+      "units": 21,
+      "sales_vnd": 14700000,
+      "refunded_units": 0,
+      "refund_vnd": 0,
+      "net_vnd": 14700000
+    },
+    {
+      "sku": "WAL-GRN",
+      "units": 15,
+      "sales_vnd": 9000000,
+      "refunded_units": 0,
+      "refund_vnd": 0,
+      "net_vnd": 9000000
+    },
+    {
+      "sku": "BELT-TAN",
+      "units": 28,
+      "sales_vnd": 8400000,
+      "refunded_units": 0,
+      "refund_vnd": 0,
+      "net_vnd": 8400000
+    },
+    {
+      "sku": "BAG-RED",
+      "units": 14,
+      "sales_vnd": 2800000,
+      "refunded_units": 0,
+      "refund_vnd": 0,
+      "net_vnd": 2800000
+    },
+    {
+      "sku": "BAG-BLK",
+      "units": 28,
+      "sales_vnd": 2790000,
+      "refunded_units": 1,
+      "refund_vnd": 95000,
+      "net_vnd": 2695000
+    }
+  ],
+  "totals": {
+    "units": 106,
+    "sales_vnd": 37690000,
+    "refunded_units": 1,
+    "refund_vnd": 95000,
+    "net_vnd": 37595000,
+    "orders": 70
+  },
+  "returns": {
+    "numerator": 1,
+    "denominator": 106,
+    "percent": "0.943"
+  },
+  "change_vnd": -5395000
+}

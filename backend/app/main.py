@@ -10,6 +10,7 @@ from contextlib import AsyncExitStack, asynccontextmanager
 from typing import Annotated, Literal
 
 from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi import Path as PathParam
 from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, Field
@@ -46,7 +47,7 @@ bearer = HTTPBearer(auto_error=False)
 
 
 def authorize(credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)]):
-    for name in ("manager", "analyst", "approver"):
+    for name in ("manager", "analyst", "approver", "support"):
         secret = os.getenv(name.upper() + "_TOKEN")
         if (
             secret
@@ -70,13 +71,15 @@ async def lifespan(app):
     app.state.rates = defaultdict(deque)
     app.state.graphs = {}
     async with AsyncExitStack() as resources:
-        for role in ("manager", "analyst", "approver"):
+        for role in ("manager", "analyst", "approver", "support"):
+            if role == "support" and not os.getenv("SUPPORT_TOKEN"):
+                continue
             session, tools = await resources.enter_async_context(connection(role))
             app.state.graphs[role] = graph(session, tools, role, mode)
         yield
 
 
-app = FastAPI(title="RetailOps AI", version="0.2.0", lifespan=lifespan)
+app = FastAPI(title="RetailOps AI", version="0.3.0", lifespan=lifespan)
 log = logging.getLogger("uvicorn.error")
 
 
@@ -268,3 +271,30 @@ def ui():
     if not path.is_file():
         raise HTTPException(503, "Build the frontend first")
     return FileResponse(path, media_type="text/html")
+
+
+@app.get("/api/v1/finance/weekly")
+def weekly(role: Role):
+    from .finance import overview
+
+    try:
+        return overview(role)
+    except PermissionError as exc:
+        raise HTTPException(403, "Restricted report") from exc
+    except Exception as exc:
+        raise HTTPException(503, "Could not reconcile report") from exc
+
+
+@app.get("/api/v1/finance/orders/{order_id}")
+def order_details(order_id: Annotated[int, PathParam(gt=0, le=9223372036854775807)], role: Role):
+    from .finance import get_order_details
+
+    try:
+        lines = get_order_details(order_id, role)
+    except PermissionError as exc:
+        raise HTTPException(403, "Restricted order") from exc
+    except Exception as exc:
+        raise HTTPException(503, "Orders unavailable") from exc
+    if not lines:
+        raise HTTPException(404, "Order outside report scope")
+    return {"lines": lines}

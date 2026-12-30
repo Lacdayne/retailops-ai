@@ -52,6 +52,7 @@ services:
       <<: *data
       MANAGER_TOKEN: ${MANAGER_TOKEN}
       ANALYST_TOKEN: ${ANALYST_TOKEN}
+      SUPPORT_TOKEN: ${SUPPORT_TOKEN:-}
       APPROVER_TOKEN: ${APPROVER_TOKEN}
       LLM_MODE: ${LLM_MODE:-mock}
       GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.1-flash-lite}

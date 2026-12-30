@@ -110,7 +110,7 @@ def route(text, role):
         return "unsupported", None
     if not shops or ("túi" in q and not sku and not re.search("các|những|tất cả", q)):
         return "clarify", None
-    if role == "approver":
+    if role in ("approver", "support"):
         return "denied", None
     # Seven days is a risk horizon only. It is never an available sales window.
     intervals = re.findall(r"\b(\d+)\s*(?:ngày|days?)\b", q)

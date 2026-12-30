@@ -40,9 +40,9 @@ def execute(source, fn, valid, store=STORE, at=CUTOFF):
         )
 
     if (
-        role not in {"manager", "analyst", "approver"}
+        role not in {"manager", "analyst", "approver", "support"}
         or store != STORE
-        or (role == "approver" and source != "qdrant")
+        or (role in {"approver", "support"} and source != "qdrant")
     ):
         return result("denied")
     if not valid:

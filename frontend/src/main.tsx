@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import {
+  ChartColumn,
   Workflow,
   Trash2,
   Brain,
@@ -33,6 +34,7 @@ import {
   Activity,
   CheckCheck,
 } from "lucide-react";
+import { Finance } from "./Finance";
 import archive from "../../evaluations/demo-gemini.json";
 import repair from "../../evaluations/recovery.json";
 import loop from "../../evaluations/loop-gemini.json";
@@ -145,13 +147,20 @@ function reportStatus(r: Report, state: string) {
     ? "Đã gửi qua Lark"
     : statusText[state];
 }
-const pages = ["Nhập hàng", "Hỏi đáp", "Duyệt báo cáo", "Giám sát"];
-const glyphs = [Boxes, MessagesSquare, FileCheck2, Activity];
+const pages = [
+  "Nhập hàng",
+  "Hỏi đáp",
+  "Duyệt báo cáo",
+  "Giám sát",
+  "Báo cáo tuần",
+];
+const glyphs = [Boxes, MessagesSquare, FileCheck2, Activity, ChartColumn];
 const titles = [
   "Đề xuất nhập hàng",
   "Trợ lý cửa hàng",
   "Duyệt báo cáo",
   "Giám sát hoạt động",
+  "Báo cáo kinh doanh",
 ];
 const statusText: Record<string, string> = {
   ok: "Đã xác minh",
@@ -204,6 +213,7 @@ const roles: Record<string, string> = {
   manager: "Quản lý cửa hàng",
   analyst: "Phân tích",
   approver: "Người duyệt",
+  support: "Hỗ trợ",
 };
 const format = (n: number | null | undefined) =>
   n == null ? "—" : n.toLocaleString("vi-VN", { maximumFractionDigits: 2 });
@@ -572,7 +582,9 @@ function App() {
   }
   async function refresh(key = token) {
     const s = await request(key, "session");
-    const allowed = s.role === "analyst" ? [] : await request(key, "reports");
+    const allowed = !["manager", "approver"].includes(s.role)
+      ? []
+      : await request(key, "reports");
     setSession(s);
     setReports(allowed);
     return s.role as string;
@@ -792,11 +804,15 @@ function App() {
             </button>
             <span className="mode">
               <span />{" "}
-              {recoveryView
-                ? "Lỗi mô phỏng"
-                : playback
-                  ? "Bản ghi Gemini"
-                  : "API · " + session?.mode}
+              {page === 4
+                ? token
+                  ? "API · SQL"
+                  : "Bản ghi SQL"
+                : recoveryView
+                  ? "Lỗi mô phỏng"
+                  : playback
+                    ? "Bản ghi Gemini"
+                    : "API · " + session?.mode}
             </span>
             <span>
               <CalendarDays />
@@ -817,6 +833,7 @@ function App() {
                       ? "Lark LIVE · Chỉ gửi khi người duyệt xác nhận nhóm nhận và nội dung."
                       : "Lark MOCK · Chỉ mô phỏng gửi báo cáo tới nhóm cung ứng.",
                     "Số liệu vận hành · Tách riêng với bộ kiểm thử có nhãn.",
+                    "01–14/06/2026 · Doanh thu thuần và hàng hoàn tại HN01",
                   ][page]
                 }
               </div>
@@ -836,7 +853,7 @@ function App() {
                   Xuất CSV
                 </button>
               </div>
-            ) : page > 1 && token ? (
+            ) : page > 1 && page < 4 && token ? (
               <button
                 className="btn"
                 disabled={busy}
@@ -1193,7 +1210,8 @@ function App() {
               <h3>
                 <ClipboardList /> Báo cáo HN01 · {session?.delivery || "MOCK"}
               </h3>
-              {!token || session?.role === "analyst" ? (
+              {!token ||
+              !["manager", "approver"].includes(session?.role || "") ? (
                 <>
                   <p>
                     Quản lý tạo bản nháp từ kết quả đã xác minh. Người duyệt có
@@ -1288,6 +1306,14 @@ function App() {
                 ))
               )}
             </section>
+          )}
+          {page === 4 && (
+            <Finance
+              key={session?.role || "demo"}
+              role={session?.role}
+              token={token}
+              read={request}
+            />
           )}
           {page === 3 && (
             <>

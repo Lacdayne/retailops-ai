@@ -956,7 +956,7 @@ form input {
   nav {
     display: grid;
     width: 100%;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 2px;
   }
   nav button {
@@ -1261,5 +1261,145 @@ form input {
   .reportRow,
   .approval b {
     overflow-wrap: anywhere;
+  }
+}
+.financeGrid {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: 1.25fr 1fr;
+}
+.finance .metric strong {
+  font-size: clamp(18px, 1.72vw, 27px);
+}
+.finance .pad {
+  padding: 23px;
+}
+.finance .pad p,
+.methods p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 12px 0;
+}
+.finHead {
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.basis {
+  border-radius: 9px;
+  padding: 3px;
+  background: #f1f5f4;
+  display: flex;
+}
+.basis button {
+  font-size: 12px;
+  padding: 6px 10px;
+  border-radius: 7px;
+  color: var(--muted);
+}
+.basis button[aria-pressed="true"] {
+  background: white;
+  box-shadow: 0 1px 3px #152c2120;
+  color: var(--teal);
+}
+.rankItem button {
+  display: grid;
+  grid-template-columns: 76px 1fr 110px 16px;
+  width: 100%;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  padding: 15px 0;
+}
+.rankItem b {
+  text-align: right;
+  font-weight: 600;
+}
+.rankItem svg {
+  width: 16px;
+  color: var(--muted);
+}
+.rankItem button[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.barTrack,
+.barTrack span {
+  display: block;
+  height: 12px;
+  border-radius: 4px;
+  background: #eaf3ef;
+}
+.barTrack span {
+  background: #178470;
+}
+.finDetail {
+  font-size: 13px;
+  padding: 12px 15px;
+  background: #f3f7f6;
+  border-radius: 8px;
+  line-height: 1.9;
+}
+.finOK {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--teal);
+  margin-top: 14px;
+  padding: 14px 0 0;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 600;
+}
+.weekRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 5px;
+  text-align: right;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+  padding: 12px 0;
+}
+.weekRow span:first-child {
+  text-align: left;
+}
+.weekRow.muted {
+  color: var(--muted);
+  margin-top: 10px;
+}
+.finTotal {
+  font-weight: 675;
+  color: #075b4e;
+}
+.methods {
+  margin: 18px 0;
+  padding: 17px 23px;
+}
+.methods summary {
+  cursor: pointer;
+  font-weight: 590;
+}
+@media (max-width: 1080px) {
+  .financeGrid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 580px) {
+  nav button {
+    font-size: clamp(8.5px, 2.4vw, 11px);
+    text-align: center;
+  }
+  .finance .pad {
+    padding: 16px;
+  }
+  .weekRow,
+  .rankItem button {
+    font-size: 12px;
+  }
+  .rankItem button {
+    grid-template-columns: 63px 1fr 96px 14px;
+    gap: 6px;
+  }
+  .finOK {
+    font-size: 12px;
   }
 }

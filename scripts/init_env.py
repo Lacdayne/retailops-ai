@@ -9,6 +9,7 @@ keys = [
     "MANAGER_TOKEN",
     "ANALYST_TOKEN",
     "APPROVER_TOKEN",
+    "SUPPORT_TOKEN",
 ]
 if not os.path.exists(".env"):
     with os.fdopen(os.open(".env", os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), "w") as out:
