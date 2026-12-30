@@ -1,0 +1,44 @@
+{
+  "id": "unknown",
+  "question": "Chính sách nghỉ phép năm của nhân viên là gì?",
+  "actual": {
+    "status": "unsupported",
+    "request_id": "ce1d0e09797648a4841e057a9462eee3",
+    "as_of": "2026-06-15T00:00:00+07:00",
+    "intent": "policy",
+    "answer": "Chưa đủ căn cứ trong tài liệu hoặc ngoài kỳ dữ liệu mẫu.",
+    "rows": [],
+    "sources": [],
+    "trace": {
+      "mode": "gemini",
+      "model": "gemini-3.1-flash-lite",
+      "proposed": [
+        {
+          "name": "search_internal_documents",
+          "arguments": {
+            "as_of": "2026-06-15T00:00:00+07:00"
+          }
+        }
+      ],
+      "executed": [
+        {
+          "name": "search_internal_documents",
+          "arguments": {
+            "as_of": "2026-06-15T00:00:00+07:00"
+          },
+          "status": "ok",
+          "source": "qdrant",
+          "ms": 80.7
+        }
+      ],
+      "tokens_in": 582,
+      "tokens_out": 61,
+      "cost_estimate": "N/A",
+      "http": 200,
+      "tokens_total": 643,
+      "ms": 872.4,
+      "sources": [],
+      "status": "unsupported"
+    }
+  }
+}

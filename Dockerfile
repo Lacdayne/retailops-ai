@@ -10,3 +10,4 @@ RUN useradd --create-home retail && mkdir runtime && chown retail:retail runtime
 COPY --chown=retail:retail . .
 USER retail
 CMD ["uvicorn","backend.app.main:app","--host","0.0.0.0","--port","8410"]
+RUN test -s /app/frontend/dist/index.html

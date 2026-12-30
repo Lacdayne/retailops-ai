@@ -219,3 +219,15 @@ async def stats(role: Role):
         tools=len(calls),
         cost="N/A",
     )
+
+
+@app.get("/", include_in_schema=False)
+def ui():
+    from pathlib import Path
+
+    from fastapi.responses import FileResponse
+
+    path = Path("frontend/dist/index.html")
+    if not path.is_file():
+        raise HTTPException(503, "Build the frontend first")
+    return FileResponse(path, media_type="text/html")

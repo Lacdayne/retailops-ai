@@ -32,3 +32,8 @@ jobs:
           uv run --env-file .env python -m backend.app.rag
           uv run --env-file .env pytest -m integration
           uv run --env-file .env python -m scripts.mcp_probe
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --no-audit --no-fund && npm run build
+        working-directory: frontend
