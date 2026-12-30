@@ -1403,3 +1403,31 @@ form input {
     font-size: 12px;
   }
 }
+@media (max-width: 720px) {
+  .finance .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .finance .metric:first-child {
+    grid-column: 1/-1;
+  }
+  .finance .metric {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-direction: row;
+    padding: 13px;
+  }
+  .finance .metric i {
+    margin-bottom: 0;
+  }
+  .finance .metric:first-child strong {
+    font-size: 22px;
+  }
+  .finance .metric:first-child small {
+    display: block;
+  }
+  .finance .metric strong {
+    white-space: nowrap;
+  }
+}

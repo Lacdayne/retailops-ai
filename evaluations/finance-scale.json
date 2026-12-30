@@ -1,0 +1,16 @@
+{
+  "source": "Synthetic in-memory inputs, PostgreSQL CTEs and independent Python event totals",
+  "start": "2026-02-23",
+  "end_exclusive": "2026-06-01",
+  "stores": 3,
+  "customers": 601,
+  "skus": 100,
+  "orders": 2940,
+  "lines": 3675,
+  "cancelled": 172,
+  "refunds": 213,
+  "refunds_after_window": 13,
+  "matched_store_weeks": 42,
+  "matched_store_skus": 300,
+  "net_vnd": 3580491000
+}

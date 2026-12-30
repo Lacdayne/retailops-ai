@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 
 out = Path("runtime/video").resolve()
 out.mkdir(parents=True, exist_ok=True)
-sections = {"demo": [], "approval": [], "agent": []}
+sections = {"demo": [], "approval": [], "agent": [], "finance": []}
 stage = "demo"
 
 
@@ -184,6 +184,34 @@ def capture():
         "Lượt đề xuất có mã truy vấn riêng và thời gian từng công cụ. Không có công cụ tạo đơn hay gửi tin trong luồng này.",
     )
     click("Đóng")
+    stage = "finance"
+    click("Báo cáo tuần")
+    assert "37.595.000" in page.locator(".metrics").inner_text()
+    assert "BAG-WHT" in page.locator(".rankItem").first.inner_text()
+    page.locator(".rankItem").filter(has_text="BAG-BLK").get_by_role("button").click()
+    assert "2.695.000" in page.locator(".finDetail").inner_text()
+    page.screenshot(path="docs/finance.png", clip={"x": 0, "y": 0, "width": 1440, "height": 910})
+    snap(
+        9,
+        "Đối chiếu doanh thu hai tuần",
+        "70 đơn hoàn tất. Tiền bán sau giảm giá là 37.690.000 đồng. Trừ 95.000 đồng hoàn tiền, doanh thu thuần còn 37.595.000 đồng.",
+        ".finDetail",
+    )
+    click("Số bán")
+    assert "BAG-BLK" in page.locator(".rankItem").first.inner_text()
+    snap(
+        8,
+        "Doanh thu và số lượng",
+        "Túi trắng dẫn đầu doanh thu thuần. Túi đen và thắt lưng cùng bán 28 sản phẩm. Hai cách xếp hạng trả lời hai câu hỏi khác nhau.",
+        ".basis",
+    )
+    page.locator(".methods summary").click()
+    snap(
+        8,
+        "Hai truy vấn độc lập",
+        "Tổng tiền từng mã khớp với tổng tiền từng tuần. Khoản hoàn được tính theo ngày hoàn, kể cả khi đơn hàng thuộc kỳ khác.",
+        ".finOK",
+    )
     stage = "agent"
     click("Hỏi đáp")
     select("loop1")
@@ -286,8 +314,9 @@ def capture():
                 "Thông tin người nhận, số lượng, thời hạn và nguồn SOP được gắn với mã băm của báo cáo.",
                 ".approval",
             )
+        fingerprint = page.locator(".approval .mono").first.inner_text()
         click("Trình phê duyệt")
-        page.get_by_text("Chờ duyệt", exact=True).first.wait_for()
+        page.locator(".approval").first.get_by_text("Chờ duyệt", exact=True).wait_for()
         login("APPROVER")
         page.get_by_text("Phê duyệt", exact=True).first.wait_for()
         snap(
@@ -296,9 +325,10 @@ def capture():
             "Người duyệt đăng nhập bằng vai trò khác. Mỗi báo cáo có hạn 15 phút và chỉ có thể gửi đến nhóm mô phỏng đã định sẵn.",
             ".approval",
         )
+        assert page.locator(".approval .mono").first.inner_text() == fingerprint
         if not approve:
             click("Từ chối")
-            page.get_by_text("Đã từ chối", exact=True).first.wait_for()
+            page.locator(".approval").first.get_by_text("Đã từ chối", exact=True).wait_for()
             snap(
                 6,
                 "Từ chối",
@@ -315,7 +345,8 @@ def capture():
                 ".approval",
             )
             click("Gửi mô phỏng")
-            page.get_by_text("Đã gửi mô phỏng", exact=True).first.wait_for()
+            page.locator(".approval").first.get_by_text("Đã gửi mô phỏng", exact=True).wait_for()
+            assert page.locator(".approval .mono").first.inner_text() == fingerprint
             assert "mock_" in page.locator(".approval").first.inner_text()
             snap(
                 7,
@@ -323,6 +354,11 @@ def capture():
                 "Bộ mô phỏng trả về mã tin nhắn. Không có tin nhắn nào được gửi tới Lark thật.",
                 ".approval",
             )
+    click("Báo cáo tuần")
+    page.get_by_text("Báo cáo giới hạn quyền").wait_for()
+    login("ANALYST")
+    page.locator(".finOK").wait_for()
+    assert "37.595.000" in page.locator(".finOK").inner_text()
     for w in (390, 768, 1180, 1440):
         page.set_viewport_size({"width": w, "height": 844})
         page.reload()
@@ -333,6 +369,14 @@ def capture():
         with page.expect_download() as info:
             click("Xuất CSV")
         assert "WAL-GRN" in info.value.path().read_text()
+        click("Báo cáo tuần")
+        assert page.locator("body").evaluate("el=>el.scrollWidth") == w
+        assert page.locator(".rankItem").count() == 5
+        click("Số bán")
+        page.locator(".rankItem").first.get_by_role("button").click()
+        assert "95.000" in page.locator(".finDetail").inner_text()
+        if w == 390:
+            page.screenshot(path=str(out / "mobile.png"), full_page=True)
     print("UI checks passed")
 
 
@@ -355,3 +399,10 @@ for name, frames in sections.items():
         "".join(f"file '{path.name}'\nduration {seconds}\n" for path, seconds in frames)
         + f"file '{frames[-1][0].name}'\n"
     )
+
+# The full cut includes all decisions and the first three conditional agent steps.
+portfolio = sections["demo"] + sections["agent"][:5] + sections["finance"] + sections["approval"]
+(out / "portfolio.txt").write_text(
+    "".join(f"file '{p.name}'\nduration {sec}\n" for p, sec in portfolio)
+    + f"file '{portfolio[-1][0].name}'\n"
+)

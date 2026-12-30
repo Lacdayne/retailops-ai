@@ -60,3 +60,50 @@ def test_binding_and_future():
         text=doc["text"].replace("4 sản phẩm", "8 sản phẩm"),
     )
     assert verify_policy([doc, future]) == doc
+
+
+@pytest.mark.integration
+def test_temporal_visibility_and_conflict():
+    """The synthetic draft for a future date must not affect today's order."""
+    from backend.app.rag import dense_search
+    from backend.app.ranking import bm25
+
+    db = QdrantClient(location=":memory:")
+    try:
+        docs = documents()
+        key = "SOP-INV-01:v2:3"
+        future = dict(
+            docs[SOURCE],
+            chunk_id=key,
+            version="v2",
+            effective_from="2027-01-01",
+            start_day=date(2027, 1, 1).toordinal(),
+            text=docs[SOURCE]["text"].replace("4 sản phẩm", "8 sản phẩm"),
+        )
+        docs[key] = future
+        ingest(db, docs)
+        for day in [date(2026, 6, 15), date(2027, 1, 1)]:
+            text = "Quy định nhập hàng theo lô"
+            eligible = [doc for doc in docs.values() if valid(doc, day.isoformat())]
+            for rows in (
+                bm25(text, eligible),
+                dense_search(text, day, db),
+                retrieve(text, day, db),
+            ):
+                ids = {r["chunk_id"] for r in rows}
+                assert "SOP-FIN-04:v1:1" not in ids
+                assert (key in ids) == (day.year == 2027)
+                if day.year == 2026:
+                    assert verify_policy(rows)["chunk_id"] == SOURCE
+                else:
+                    from backend.app.agent import render
+                    from backend.app.tools import DOCS
+
+                    response = render(
+                        dict(
+                            text=text, intent="policy", evidence={DOCS: rows}, as_of=day.isoformat()
+                        )
+                    )
+                    assert response["status"] == "unsupported" and not response["sources"]
+    finally:
+        db.close()

@@ -1,0 +1,49 @@
+# Dedicated private demo. Use -p retailops-v03 and a separate runtime/private/.env.
+x-log: &log
+  driver: json-file
+  options: {max-size: "4m", max-file: "2"}
+services:
+  postgres:
+    cpus: 0.65
+    mem_limit: 448m
+    logging: *log
+  qdrant:
+    cpus: 0.5
+    mem_limit: 448m
+    logging: *log
+  setup:
+    image: ${DEMO_IMAGE:-retailops-demo:0.3.0}
+    cpus: 1.5
+    mem_limit: 1600m
+    logging: *log
+  api:
+    image: ${DEMO_IMAGE:-retailops-demo:0.3.0}
+    cpus: 2.0
+    mem_limit: 3072m
+    pids_limit: 192
+    restart: "no"
+    logging: *log
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: ["/tmp:size=64m,mode=1777"]
+    ports: !override ["127.0.0.1:8443:8410"]
+    environment:
+      GEMINI_API_KEY: ""
+      LLM_MODE: mock
+      LARK_DELIVERY_MODE: mock
+      HOME: /tmp
+      TOKENIZERS_PARALLELISM: "false"
+    volumes:
+      - ./runtime/private/server.crt:/tls/server.crt:ro
+      - ./runtime/private/server.key:/tls/server.key:ro
+    command:
+      - uvicorn
+      - backend.app.main:app
+      - --host=0.0.0.0
+      - --port=8410
+      - --ssl-certfile=/tls/server.crt
+      - --ssl-keyfile=/tls/server.key
+      - --no-access-log
+    healthcheck:
+      test: ["CMD","python","-c","import ssl,urllib.request as u; u.urlopen('https://127.0.0.1:8410/ready',context=ssl.create_default_context(cafile='/tls/server.crt'),timeout=5)"]
