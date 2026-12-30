@@ -1,0 +1,24 @@
+[
+  {
+    "week_of": "2026-06-01",
+    "orders": 35,
+    "units": 57,
+    "sales_vnd": 21590000,
+    "refunded_units": 1,
+    "refund_vnd": 95000,
+    "net_vnd": 21495000,
+    "aov_vnd": 616857,
+    "refund_flow_percent": "1.754"
+  },
+  {
+    "week_of": "2026-06-08",
+    "orders": 35,
+    "units": 49,
+    "sales_vnd": 16100000,
+    "refunded_units": 0,
+    "refund_vnd": 0,
+    "net_vnd": 16100000,
+    "aov_vnd": 460000,
+    "refund_flow_percent": "0.000"
+  }
+]
